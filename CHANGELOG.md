@@ -1,3 +1,38 @@
+# TreeGen Studio 2.28.0
+
+[Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.28.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.28.0/TreeGen-Engines.zip) · [Draw guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.28.0/docs/guides/draw-branches.md#trace-a-reference-image)
+
+## Trace a real tree
+
+The **Draw** tool can show a reference image, so you can recreate a tree from a photo or a drawing.
+
+- Add a picture, drop it on the view or paste it. Use one from the front, one from the side, or both.
+- Studio looks straight at it through a flat, orthographic view. If the background is plain or transparent, it also stands the tree on the ground marker for you.
+- Move, resize, mirror or fade the picture, and place it behind or in front of your strokes.
+- **Save** keeps the picture in your project. It never leaves your computer, and share links and exported models leave it out.
+
+[Guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.28.0/docs/guides/draw-branches.md#trace-a-reference-image)
+
+## Choose the triangles of every LOD
+
+- **Detail:** the **LODs** table has a new column. Enter 50 for LOD 1 to halve its triangles, or 5 for a very light LOD 2. Clear a field to make it automatic again. Exports with mesh levels use your values, including the engine plugins.
+- **Unity:** select an imported tree and tick **Custom switches** in the Inspector to change when each LOD takes over. Your values stay when you export the tree again.
+
+[Levels guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.28.0/docs/guides/levels.md#build-a-set-of-levels) · [Unity guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.28.0/docs/engines/unity.md)
+
+## For developers
+
+- `planTreeLODs`, recipes and the `treegen_lod` tool take `details`, the triangles of each mesh level in percent.
+
+## Good to know
+
+- The simplest plants cannot go below a certain number of triangles. Studio tells you when it had to use the closest mesh.
+- Trees you already imported into Unity import again once and look the same. The plugin was tested with Unity 6000.6.7f1.
+- Project files can now be up to 5 MiB.
+- Thanks to Treata11 and Dray4102 for the ideas.
+
+[Changes since 2.27.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.27.0...v2.28.0) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.28.0/SHA256SUMS)
+
 # TreeGen Studio 2.27.0
 
 [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.27.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.27.0/TreeGen-Engines.zip) · [Unity guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.27.0/docs/engines/unity.md)
