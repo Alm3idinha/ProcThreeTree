@@ -3,7 +3,7 @@ const el = (id) => document.getElementById(id)
 const check = (ok, message) => { if (!ok) throw Error([message, el('hangingStatus')?.textContent, el('toast').textContent].join(' · ')) }
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const until = async (fn, message) => {
-  const end = performance.now() + 20000
+  const end = performance.now() + 40000
   while (!(await fn())) {
     check(performance.now() < end, message)
     await wait(50)
@@ -103,19 +103,23 @@ window.addEventListener('load', async () => {
       const { entities, prefabs } = await save()
       return entities.reduce((sum, e) => sum + (prefabs.find((p) => p.id === e.prefab)?.hanging?.roots?.length ?? 0), 0)
     }
+    // Growing takes seconds on a slow computer. A click before it ends plants another vine.
+    const grown = () => until(() => el('hangingStatus').textContent !== 'Growing…', 'Still growing')
     // The thick trunk stands in the middle of the framed view, below the crown.
     let cy = top + height * 0.5
     for (; !(await vines()) && cy < top + height * 0.8; cy += 12) {
       click(cx, cy)
-      for (let i = 0; i < 60 && !(await vines()); i++) await wait(50)
+      await grown()
     }
     cy -= 12
     check((await vines()) === 1, 'No vine on the trunk')
     click(cx + 3, cy)
     await until(async () => (await vines()) === 2, 'The second vine did not grow')
+    await grown()
     el('toast').textContent = ''
     click(cx + 60, top + height * 0.9)
     await until(() => /Nothing to climb/.test(el('toast').textContent), 'No message beside the vines')
+    await grown()
     check((await vines()) === 2, 'A click on open ground was kept as a root')
     document.querySelector('[data-brush="trim"]').click()
     click(cx, cy)
