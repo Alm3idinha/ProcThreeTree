@@ -406,6 +406,12 @@
                   <option value="fruiting">Fruiting crops · 8</option>
                   <option value="vegetables">Leaf &amp; root crops · 8</option>
                 </optgroup>
+                <optgroup label="Fruit and vegetables">
+                  <option value="produce">All fruit and vegetables · 29</option>
+                  <option value="fruits">Fruit · 14</option>
+                  <option value="vegetableFruits">Fruiting vegetables · 8</option>
+                  <option value="rootsHeads">Roots, bulbs and heads · 7</option>
+                </optgroup>
                 <optgroup label="Rocks">
                   <option value="rocks">All rocks · 25</option>
                   <option value="boulders">Boulders · 8</option>
@@ -656,7 +662,7 @@
           </div>
         </section>
         <div id="viewMenu" class="popover" hidden></div>
-        <div id="gizmo"></div>
+        <div id="gizmo" role="group" aria-label="View direction"></div>
         <button id="samples" hidden title="Pause or resume path tracing"></button>
         <div id="lightPanel" class="popover" hidden>
           <h3>Studio lighting</h3>
@@ -708,6 +714,7 @@
             <div id="pencilSpecies"></div>
             <button id="pencilNew">@Sprout Start from ground</button>
             <p id="pencilGuide"></p>
+            <p id="pencilKeys" hidden>Press G to move the ringed point, then X, Y or Z to follow one axis. Add Shift to leave that axis out. Type a distance in metres if you like.</p>
           </div>
           <div class="pencilSection" id="pencilReference">
             <div class="pencilHeading">
