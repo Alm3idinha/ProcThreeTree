@@ -1,3 +1,46 @@
+# TreeGen Studio 2.30.0
+
+[Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.0/TreeGen-Engines.zip) · [Fruit and vegetable gallery](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.30.0/docs/library/produce.md)
+
+## Cut fruit and vegetables open
+
+- Choose **Half, end to end**, **Half, across**, **Wedge** or **Slice** under **Shape → Cut open**, and set the position and size of the cut.
+- Each kind has its own flesh, such as segments in citrus, rings in onions and a core with pips in apples. Stones stick out, and coconuts, peppers and pumpkins are hollow.
+- The result is still one closed mesh with one material, so it exports like a whole fruit.
+
+[Guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.30.0/docs/library/produce.md#cut-open)
+
+## Shape, age and dirt
+
+- **Shape → Dimensions and form** has new sliders: length, thickness, taper, shoulders, bend, unevenness and stalk length. Some kinds also have hair, fine roots or a main root.
+- **Ageing** and **Dirt** are new sliders under **Material → Surface**.
+
+[Guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.30.0/docs/library/produce.md#shape-settings)
+
+## Eleven new kinds
+
+Single banana, kiwi, dragon fruit, lychee, fig, green grapes, purple grapes, chilli, green bean, leek and mushroom. There are 40 now.
+
+## Better looking
+
+- **Maize** has rounder kernels, and some stand out as real geometry.
+- **Coconut** has much more hair. **Citrus** has fine pores and creases around the stalk. **Carrots** have grooves and a paler tip.
+- **Banana** bunches grow from one crown. **Apple** and **broccoli** are redone.
+
+## Fixed
+
+- The stalks of aubergine, cucumber and courgette no longer collapse.
+- The coconut skin no longer stretches.
+
+## Good to know
+
+- Fruit and vegetables look different from 2.29.0, also in saved projects.
+- Banana bunches, grapes and broccoli can't be cut. Use the single banana instead.
+- Grapes, broccoli, maize and coconuts use more triangles than the rest. A bunch of purple grapes has 22,396 at full detail, 4,480 for Game and 2,688 for Mobile.
+- Thanks to tobyplowy for the report and ideas.
+
+[Changes since 2.29.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.29.0...v2.30.0) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.0/SHA256SUMS)
+
 # TreeGen Studio 2.29.0
 
 [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.29.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.29.0/TreeGen-Engines.zip) · [Fruit and vegetable gallery](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.29.0/docs/library/produce.md)
