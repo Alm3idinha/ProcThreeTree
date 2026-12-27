@@ -1,3 +1,49 @@
+# TreeGen Studio 2.29.0
+
+[Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.29.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.29.0/TreeGen-Engines.zip) · [Fruit and vegetable gallery](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.29.0/docs/library/produce.md)
+
+## Fruit and vegetables
+
+There is a new asset type with 29 models, from apples and bananas to pumpkins, carrots and broccoli.
+
+- Each one is a closed 3D mesh at its real size and rests on the ground.
+- **Randomise** changes the shape and the marks. **Condition** makes it young or aged.
+- They have the usual levels of detail. A pumpkin has 7,584 triangles at full detail, 1,058 for Game and 502 for Mobile.
+
+[Pictures and list](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.29.0/docs/library/produce.md)
+
+## More detailed crops and cacti
+
+- **Crops:** all 32 have solid fruit with real skins, continuous stems, and leaves with veins and folds.
+- **Leaf cards:** a new switch under **Shape → Crop** turns every leaf into a small bent card and keeps the fruit solid. A Watermelon goes from 42,608 to 3,784 triangles. The Game and Mobile levels do this by themselves.
+- **Cacti:** all 19 have a textured skin, a brown corky foot and small bumps under the spines. The **Weathering** slider sets the dust and damage.
+- **Painted spines:** a new option under **Material → Surface** draws the spines into the texture. A Saguaro goes from 15,204 to 6,924 triangles.
+
+[Crops guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.29.0/docs/guides/foliage.md#palms-ferns-and-flowers) · [Materials guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.29.0/docs/guides/materials.md)
+
+## Move along an axis in Draw
+
+- Press **G** to move the tip of a branch, then **X**, **Y** or **Z** to stay on that axis. **Shift** plus an axis moves in the other two. You can also type a distance in metres.
+- Click any end of the axis gizmo to look from that side. Click it again for the opposite side.
+
+[Draw guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.29.0/docs/guides/draw-branches.md)
+
+## Fixed
+
+- Branch cards are now much closer in brightness to the full-detail tree.
+- Palm and tree fern leaflets stay on their stalks at every level of detail.
+- Weeping Willow cards have small leaves along the whole hanging shoot.
+- The Flat-top Acacia has dark grey bark, split into plates.
+
+## Good to know
+
+- Crops, cacti, palms, Weeping Willow and Flat-top Acacia look different from 2.28.0, also in saved projects.
+- Some cards are still a little lighter than full detail, such as Fever Tree, Jack Pine and Western Redcedar.
+- Painted spines leave a smooth outline up close, so keep 3D spines for close-ups.
+- Thanks to tobyplowy and Treata11 for the reports and ideas.
+
+[Changes since 2.28.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.28.0...v2.29.0) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.29.0/SHA256SUMS)
+
 # TreeGen Studio 2.28.0
 
 [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.28.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.28.0/TreeGen-Engines.zip) · [Draw guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.28.0/docs/guides/draw-branches.md#trace-a-reference-image)
