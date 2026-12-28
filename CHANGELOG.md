@@ -1,3 +1,17 @@
+# TreeGen Studio 2.30.1
+
+[Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.1/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.1/TreeGen-Engines.zip) · [Godot add-on](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.1/TreeGen-Godot.zip)
+
+## Fixed
+
+- **Godot:** `.treegen` files now import in editors built with double precision. Before, the import failed there. Tested with Godot 4.8 in single and double precision.
+
+Only the Godot add-on changed. To update, replace `addons/treegen` in your project. Your `.treegen` files still work.
+
+Thanks to sambru2027 for the report.
+
+[Changes since 2.30.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.30.0...v2.30.1) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.1/SHA256SUMS)
+
 # TreeGen Studio 2.30.0
 
 [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.0/TreeGen-Engines.zip) · [Fruit and vegetable gallery](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.30.0/docs/library/produce.md)
