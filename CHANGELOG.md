@@ -1,3 +1,37 @@
+# TreeGen Studio 2.31.0
+
+[Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.31.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.31.0/TreeGen-Engines.zip) · [Effects guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.31.0/docs/guides/effects.md)
+
+## Export seasons, weather and damage
+
+- Choose an effect, open **Export** and tick **Include current effects in textures**. All 12 effects can go into GLB, glTF, FBX, USDZ, OBJ ZIP, LOD bundles and **PBR textures**.
+- To change seasons on one tree in a game, export the model once and the textures for each season. The mesh and UVs stay the same.
+- A texture repeats over the whole tree, so snow does not collect only on top. Falling leaves, mist and movement stay in the preview.
+
+[Guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.31.0/docs/guides/effects.md#export-the-effects)
+
+## Textures that fit your model
+
+- **Export → Settings → PBR textures match** turns the PNGs the right way up for **OBJ** or for **GLB, glTF and FBX**.
+- **Normal maps** chooses OpenGL for Blender and Unity or DirectX for Unreal.
+- The default is the same as before and fits OBJ.
+
+[Which settings to use](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.31.0/docs/guides/materials.md)
+
+## Skeletal mesh as FBX
+
+- **Export → Skeletal mesh** can save FBX with bones and the wind loop. Tested in Blender 5.2, not yet in Unity or Unreal.
+
+## Fixed
+
+- **Layout:** a browser extension that adds an element to the page no longer pushes the editor out of place. This broke TreeGen in Edge for some people.
+
+Your saved plants and `.treegen` files still work.
+
+Thanks to DarioMaciel, Boris Subotic and illuminatedRealityStudios for the reports and to amShivRai for the layout fix.
+
+[Changes since 2.30.2](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.30.2...v2.31.0) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.31.0/SHA256SUMS)
+
 # TreeGen Studio 2.30.2
 
 [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.2/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.2/TreeGen-Engines.zip) · [Unity package](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.2/TreeGen-Unity.zip)

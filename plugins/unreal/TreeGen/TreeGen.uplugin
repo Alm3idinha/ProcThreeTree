@@ -1,5 +1,5 @@
 {
-  "FileVersion": 3, "Version": 23002, "VersionName": "2.30.2",
+  "FileVersion": 3, "Version": 23100, "VersionName": "2.31.0",
   "FriendlyName": "TreeGen Studio", "Category": "Foliage",
   "Description": "TreeGen Studio import, live bridge and foliage wind.",
   "CanContainContent": false,
