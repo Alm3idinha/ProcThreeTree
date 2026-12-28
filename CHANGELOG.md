@@ -1,3 +1,18 @@
+# TreeGen Studio 2.30.2
+
+[Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.2/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.2/TreeGen-Engines.zip) · [Unity package](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.2/TreeGen-Unity.zip)
+
+## Fixed
+
+- **Engine plugins:** the Unity, Godot, Unreal, Blender and GIANTS plugins now show the version of TreeGen. Unity always said 1.0.0 before.
+- **Compressed impostor textures:** colours with the same red, green and blue total no longer blend into one within a 4×4 pixel block.
+
+Your saved plants and `.treegen` files still work.
+
+Thanks to ofdrykkja for the report and to amShivRai for the texture fix.
+
+[Changes since 2.30.1](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.30.1...v2.30.2) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.2/SHA256SUMS)
+
 # TreeGen Studio 2.30.1
 
 [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.1/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.1/TreeGen-Engines.zip) · [Godot add-on](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.30.1/TreeGen-Godot.zip)
