@@ -63,7 +63,7 @@ Editor utilities can call the Blueprint functions on `UTreeGenStudio`. Use `Call
 
 ## Godot
 
-Copy `plugins/godot/addons/treegen` to `res://addons/treegen` and enable **TreeGen Studio** in Project Settings → Plugins. Add a `.treegen` file or use **Project → Tools → Open TreeGen Studio** and **Import from TreeGen Studio**. Instantiate the imported PackedScene. The root selects a mesh level using camera projection, including orthographic views. It has a StaticBody3D with capsule shapes when requested.
+Copy `plugins/godot/addons/treegen` to `res://addons/treegen` and enable **TreeGen Studio** in Project Settings → Plugins. Add a `.treegen` file or use **Project → Tools → Open TreeGen Studio** and **Import from TreeGen Studio**. Instantiate the imported PackedScene. The root selects a mesh level using camera projection, including orthographic views. It has a StaticBody3D with capsule shapes when requested. The add-on also imports in editors built with `precision=double`.
 
 Assign one **Area3D** to the root’s **Wind Area**. The driver reads the area’s wind source path, forward direction, force magnitude and distance attenuation. The assignment is explicit. It does not use overlap detection to switch areas. With no area, the shader uses the Studio direction and strength. Wind weights are stored in CUSTOM0. Editor scripts can add an instance of `preload("res://addons/treegen/bridge.gd").new()` to the scene tree and use `await bridge.call_studio("treegen_state")`.
 
