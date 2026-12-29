@@ -1,6 +1,6 @@
 // Reusable branches. A piece is one branch with everything that grows on it,
 // kept apart from the tree. Placing it turns and scales every stroke in it.
-import { branchLimit, branchSketch, sprayLimit } from './branch-sketch.js'
+import { hangLimits, branchLimit, branchSketch, sprayLimit } from './branch-sketch.js'
 import { turnKnots } from './branch-curve.js'
 import { nextId } from './branch-symmetry.js'
 
@@ -70,6 +70,7 @@ export function placePiece(
     ...b,
     points: b.points.map(move),
     ...(b.knots && { knots: turnKnots(b.knots, move) }),
+    ...(b.hang && { hang: Math.min(hangLimits[1], round(b.hang * size)) }),
     id: ids.get(b.id),
     ...(b === stem ? { parent, path, t } : { parent: ids.get(b.parent) }),
   }))

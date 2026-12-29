@@ -100,11 +100,16 @@ export function branchPanel(actions) {
   const tabs = [...$('pencilTabs').children],
     sections = [...$('branchEditor').querySelectorAll(':scope > [data-tab]')]
   let tab = 'branches'
+  // A crown needs a trunk, so until there is one its tab shows how to draw it.
+  const intro = () => {
+    const wanted = ['picture', 'branches'].includes(tab) || (tab === 'crown' && $('stencilPanel').hidden)
+    $('pencilIntro').classList.toggle('offTab', !wanted)
+  }
   function open(name) {
     tab = name
     for (const b of tabs) b.setAttribute('aria-selected', b.dataset.tab === name)
     for (const s of sections) s.classList.toggle('offTab', s.dataset.tab !== name)
-    $('pencilIntro').classList.toggle('offTab', !['picture', 'branches'].includes(name))
+    intro()
   }
   for (const b of tabs)
     b.onclick = () => {
@@ -270,6 +275,7 @@ export function branchPanel(actions) {
     for (const b of cans) b.setAttribute('aria-pressed', b.dataset.spray === can.kind)
     showCan(can)
     $('stencilPanel').hidden = blank || spray
+    intro()
     for (const b of shapes) {
       b.setAttribute('aria-pressed', b.dataset.stencil === stencil.shape)
       if (b.dataset.stencil === 'picture') b.hidden = !pictures

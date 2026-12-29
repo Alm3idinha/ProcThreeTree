@@ -8,6 +8,8 @@ In **Shape → Foliage → Branch cards**, select **Single** to replace the fina
 
 For example, `createTree({ species: 'English Oak', branchCards: 'single', cardLeaves: 17 })` uses the tree's own foliage and bark colours. The cards share the leaf material and export with the mesh. Reduced mesh levels simplify the fold. Leaf transforms identify each surface as a `shoot`, not each painted leaf.
 
+To make a card from a branch of your own tree, use **Pieces → Make card** in [Draw branches](draw-branches.md#save-and-reuse-pieces). Place single cards by hand or use the card on every twig.
+
 The option applies to the entire recipe, including Close-up. Leave it **Off** for individual foliage or detailed flower geometry. Bare trees retain their twigs, and hand-drawn branches retain their support wood. Plants without branching shoots, such as succulents, have no card control.
 
 Shrubs have cards too. Each one shows a leafy shoot with the shrub's own leaf size, shape and colour. Flowers and fruit stay separate, in front of the leaves. Shrub cards start at 32 leaves and take up to 60. With crossed cards, Common Lilac goes from 68,536 to 22,016 triangles. Winterberry, Golden Bell and Pussy Willow flower or fruit on bare wood and offer cards once they are in leaf.

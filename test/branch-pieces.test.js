@@ -152,3 +152,70 @@ test('a picture is split by colour and compared cell by cell', () => {
   assert.ok(comparePictures(kinds, kinds, width, height).all.score > 0.99)
   assert.ok(comparePictures(kinds, new Uint8Array(kinds.length), width, height).all.score < 0.05)
 })
+
+test('shoots hang in strands of the chosen length and keep above the ground', () => {
+  const hang = (value) => {
+    const branches = fork.branches.map((b) => (b.id === 1 ? { ...b, shoots: 8, hang: value } : b))
+    return branchSketch({ ...fork, sprays: [], branches })
+  }
+  const box = (sketch) => {
+    const g = createTree(rules({ ...oak, branchSketch: sketch })).children[0].geometry
+    const p = g.attributes.position
+    let low = Infinity
+    // Only the wood beside the trunk.
+    for (let i = 0; i < p.count; i++)
+      if (Math.hypot(p.getX(i), p.getZ(i)) > 1.6) low = Math.min(low, p.getY(i))
+    return low
+  }
+  const [none, short, long] = [0, 0.08, 0.6].map((v) => box(hang(v)))
+  assert.ok(short < none && long < short, [none, short, long].join())
+  assert.ok(long > 0)
+  assert.equal('hang' in hang(0).branches[0], false)
+  assert.throws(() => hang(2), /hang/)
+  const piece = takePiece(hang(0.2), 1)
+  const next = placePiece(fork, piece, { t: 0.7 }, { to: [-0.3, 0.2, 0.1], size: 0.5 })
+  assert.equal(next.branches.at(-2).hang, 0.1)
+})
+
+test('patches of bark run along the limb they are on', () => {
+  const settings = barkColours({ patches: 0.5, patch: '#e8d8c0', patchLength: 8 })
+  const paint = barkPainter(settings, '#806850', 1, 10)
+  const changes = (along) => {
+    let count = 0,
+      last
+    for (let i = 0; i < 4000; i++) {
+      const c = { r: 1, g: 1, b: 1 }
+      const at = [0.3, 0.3, 0.3]
+      at[along] += i * 0.02
+      paint(c, { x: 0, y: 5, z: 0 }, at)
+      const on = c.r > 1.2
+      if (last !== undefined && on !== last) count++
+      last = on
+    }
+    return count
+  }
+  // The second axis of a limb is the way it grows.
+  assert.ok(changes(1) * 2 < changes(0), `${changes(1)} ${changes(0)}`)
+})
+
+test('a wide crown with many shoots stays within the budget', () => {
+  const wide = [
+    {
+      do: 'trunk',
+      points: [
+        [0, 0.3, 0],
+        [0, 0.5, 0],
+      ],
+    },
+  ]
+  const sketch = fillCrown(drawTree(null, wide), {
+    shape: 'spreading',
+    width: 1.6,
+    depth: 2,
+    branches: 190,
+    seed: 1,
+  })
+  assert.ok(sketch.branches.every((b) => !b.shoots || b.shoots >= 2))
+  const tree = createTree(rules({ ...oak, branchSketch: sketch }))
+  assert.ok(tree.children[0].geometry.attributes.position.count > 0)
+})
