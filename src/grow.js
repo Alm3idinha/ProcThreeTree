@@ -72,7 +72,7 @@ const V = T.Vector3,
   forward = new V(0, 0, 1),
   // Colour of a vertex that a later pass fills in.
   unset = new T.Color(0, 1, 0),
-  { sin, cos, PI, pow, max, min } = Math
+  { sin, cos, PI, pow, abs, max, min } = Math
 const radial = (a) => new V(cos(a), 0, sin(a))
 const samplePath = (points, t) => {
   const x = t * (points.length - 1),
@@ -551,7 +551,14 @@ function growBase(recipe) {
     // A sawn trunk spends its rings below the cut.
     const reach = cut && !level && !bush ? sawReach(axisPoints) : 1
     const finer = curve * (reach < 1 ? min(1, max(1.5 * reach, 1 / 3)) : 1)
-    const samples = finer === 1 ? segments : max(2, Math.round(segments * finer))
+    let samples = finer === 1 ? segments : max(2, Math.round(segments * finer))
+    if (cords && cordShare(radius / h) > 0.2) {
+      // Steep cords cross the rings: every cord needs several rings per turn.
+      let span = 0
+      for (let i = 1; i < axisPoints.length; i++) span += axisPoints[i].distanceTo(axisPoints[i - 1])
+      const turns = ((reach * span) / h) * abs(p.cords.twist) * (p.cords.count + 1)
+      samples = max(samples, min(240, Math.round(turns * (rows === 3 ? 20 : 11) * min(1, curve))))
+    }
     if (samples !== segments || reach < 1) {
       segments = samples
       points = Array.from({ length: samples + 1 }, (_, i) => samplePath(axisPoints, (reach * i) / samples))

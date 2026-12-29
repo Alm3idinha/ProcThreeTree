@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { branchSketch, drawTree, grow, placeCard, placePiece, rules, takePiece } from '../src/index.js'
-import { barkPainter } from '../src/bark-colours.js'
+import { barkColours, barkPainter } from '../src/bark-colours.js'
 import { fillCrown } from '../src/branch-fill.js'
 import { isPlacedCard } from '../src/leaf-transforms.js'
 import { createTree } from '../src/index.js'
@@ -88,8 +88,8 @@ test('leaves of one branch can be larger and have their own colour', () => {
 })
 
 test('bark colours change the foot and the patches only', () => {
-  const settings = { foot: '#302018', footHeight: 0.2, patch: '#e0d8c8', patches: 0.5, patchSize: 1 }
-  const paint = barkPainter(settings, '#806850', 4, 20)
+  const settings = { foot: '#302018', footHeight: 0.2, patch: '#e0d8c8', patches: 0.5 }
+  const paint = barkPainter(barkColours(settings), '#806850', 4, 20)
   const at = (y, x = 0.3) => {
     const c = { r: 1, g: 1, b: 1 }
     paint(c, { x, y, z: 0.1 })
@@ -102,6 +102,18 @@ test('bark colours change the foot and the patches only', () => {
   assert.equal(rules({ ...oak, barkColours: { foot: '#302018' } }).barkColours.foot, '#302018')
   assert.equal(rules(oak).barkColours, undefined)
   assert.throws(() => rules({ ...oak, barkColours: { foot: 'brown' } }), /bark colour/)
+})
+
+test('cords shape thick wood and leave its branches in place', () => {
+  const plain = createTree(rules({ ...oak, branchSketch: fork }))
+  const wound = createTree(rules({ ...oak, branchSketch: fork, cords: { depth: 0.8, twist: 1.5 } }))
+  const [a, b] = [plain, wound].map((tree) => tree.children[0].geometry)
+  assert.deepEqual([...a.rigLinks], [...b.rigLinks])
+  assert.ok(b.attributes.position.array.every(Number.isFinite))
+  assert.notEqual(a.attributes.position.count, 0)
+  assert.equal(rules({ ...oak, cords: { count: 4.4 } }).cords.count, 4)
+  assert.equal(rules({ ...oak, cords: false }).cords, undefined)
+  assert.throws(() => rules({ ...oak, cords: { width: 2 } }), /cords/)
 })
 
 test('a crown leaves the drawn limbs alone and grows only among leaves', () => {
