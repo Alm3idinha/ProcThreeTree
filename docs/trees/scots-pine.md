@@ -1,8 +1,8 @@
 # Old Scots pine
 
-Old Scots pines have dark plates at the foot, orange bark above them and flat layers of needles on crooked limbs.
+A trunk in two colours, separate leaf layers and dead stubs.
 
-![Reference picture on the left and the finished old scots pine from Studio on the right](../images/trees/scots-pine.webp)
+![Reference picture on the left and the result from Studio on the right](../images/trees/scots-pine.webp)
 
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
@@ -16,11 +16,11 @@ Old Scots pines have dark plates at the foot, orange bark above them and flat la
 2. **Trace the bent trunk.** Then Trunk: Thickness 170%, Tip width 8%.
 3. **Add the long low limb and the main limbs.** Bare, Thickness 180%, Tip width 8%.
 4. **Fork the limbs.** Bare, Thickness 130%.
-5. **Add dead stubs.** Bare, Thickness 300%, Tip width 25%. A wide tip looks snapped off.
+5. **Add dead stubs.** Bare, Thickness 300%, Tip width 25%. Side shoots 0.
 6. **Turn to the side and draw the limbs in depth.** Side, Match view. Thickness 160%.
-7. **By colour, then Crown shape: Picture.** Branches 150. The leaf layers stay apart, with bare limbs between them.
+7. **By colour, then Crown shape: Picture.** Branches 150. New branches start on your limbs and fill the leaf clumps.
 8. **Match colours, then a two-coloured trunk.** Base colour #FF9C66, Foot #C9BAAE, Height 42%, Root flare 25%, Weathering 10%.
-9. **Leaves: Leaf colour #4A6A3A, Leaf scale 16%.** Short needles keep the layers apart.
+9. **Leaves: Leaf colour #4A6A3A, Leaf scale 16%.** Leaves tab, All leaves.
 10. **Heat map.** Red is missing, blue is too much, green matches.
 11. Choose **Done**. **Save** keeps the drawing editable. **Export** makes GLB, FBX or engine files.
 
@@ -30,9 +30,9 @@ Old Scots pines have dark plates at the foot, orange bark above them and flat la
 
 ## Tips
 
-- **Foot of the trunk** can reach high. At 42% it covers the grey lower part of the trunk.
-- A wide tip makes a stub look snapped off.
-- Keep the needles short. Long ones close the gaps between the layers.
+- **Foot of the trunk** at **Height** 42% colours the lower part of the trunk grey.
+- A stub is a **Bare** stroke with **Tip width** 25%.
+- If the gaps between the layers close, lower **Leaf scale**.
 
 ## Next
 

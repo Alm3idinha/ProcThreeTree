@@ -1,8 +1,8 @@
 # Alpine snow gum
 
-Snow gums grow several bent stems from one swollen base. Their smooth bark sheds in long red and cream strips.
+Three stems from one base and long strips of bark.
 
-![Reference picture on the left and the finished alpine snow gum from Studio on the right](../images/trees/snow-gum.webp)
+![Reference picture on the left and the result from Studio on the right](../images/trees/snow-gum.webp)
 
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
@@ -18,9 +18,9 @@ Snow gums grow several bent stems from one swollen base. Their smooth bark sheds
 4. **Add the crooked limbs.** Bare, Thickness 170%, Tip width 8%.
 5. **Give the crown depth in the side picture.** Side, Match view. Bare, Thickness 170%.
 6. **Bark: Surface Smooth, Weathering 10%.** Trunk form: Root flare 90%, Cords 45%, Winding 0.9, Cord count 4.
-7. **By colour, then Crown shape: Picture.** Branches 165. The bent limbs stay free of leaves, like in the picture.
+7. **By colour, then Crown shape: Picture.** Branches 165. New branches start on your limbs and fill the leaf clumps.
 8. **Match colours, then change foot and patches.** Foot #A8947C, Height 22%. Patches #E59A78, Amount 30%, Size 0.4, Length 7.
-9. **Leaves: Leaf scale 20%, Density 160%, Droop 120%.** Hanging leaves in open clumps.
+9. **Leaves: Leaf scale 20%, Density 160%, Droop 120%.** Leaves tab, All leaves.
 10. **Heat map.** Red is missing, blue is too much, green matches.
 11. Choose **Done**. **Save** keeps the drawing editable. **Export** makes GLB, FBX or engine files.
 
@@ -30,9 +30,9 @@ Snow gums grow several bent stems from one swollen base. Their smooth bark sheds
 
 ## Tips
 
-- Start the extra stems low inside the trunk. The root flare then covers all of them.
-- **Length** 7 in **Patches** stretches the spots into strips that follow each limb.
-- Rotate the tree before you finish. A crown from a front picture alone looks flat from the side.
+- Start the extra stems inside the trunk, below the root flare.
+- **Length** 7 in **Patches** stretches the spots along each limb.
+- Draw limbs in the side view too. Without them the crown is flat from the side.
 
 ## Next
 

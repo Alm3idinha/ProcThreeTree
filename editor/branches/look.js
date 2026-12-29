@@ -8,14 +8,27 @@ const $ = (id) => document.getElementById(id)
 const share = (v) => Math.round(v * 100) + '%'
 const times = (v) => +v.toFixed(2) + '×'
 
+// Height or Colour alone would name several rows. Those also carry the name of their section.
+function name(label, input, title, section) {
+  if (!section) {
+    label.textContent = title
+    input.setAttribute('aria-label', title)
+    return
+  }
+  const text = document.createElement('span')
+  text.id = input.id + '-name'
+  text.textContent = title
+  label.append(text)
+  input.setAttribute('aria-labelledby', section + ' ' + text.id)
+}
+
 // Rows of a panel. Each one reads its value from the tree and writes it back.
-function slider(box, { id, title, limits, step = 0.01, text = share, get, set }) {
+function slider(box, { id, title, limits, step = 0.01, text = share, section, get, set }) {
   const label = document.createElement('label'),
     input = document.createElement('input'),
     output = document.createElement('output')
-  label.textContent = title
   Object.assign(input, { type: 'range', id, min: limits[0], max: limits[1], step })
-  input.setAttribute('aria-label', title)
+  name(label, input, title, section)
   const show = () => {
     input.style.setProperty('--pct', (100 * (input.value - input.min)) / (input.max - input.min) + '%')
     output.textContent = text(+input.value)
@@ -51,14 +64,13 @@ function choice(box, { id, title, list, get, set }) {
     syncPicker(select)
   }
 }
-function colour(box, { id, title, get, set, clear }) {
+function colour(box, { id, title, section, get, set, clear }) {
   const label = document.createElement('label'),
     input = document.createElement('input'),
     code = document.createElement('output')
   label.className = 'lookColour'
-  label.textContent = title
   Object.assign(input, { type: 'color', id })
-  input.setAttribute('aria-label', title)
+  name(label, input, title, section)
   input.onchange = () => set(input.value)
   label.append(input, code)
   box.append(label)
@@ -167,14 +179,32 @@ export function lookPanel({ limits, edit, stroke }) {
     slider(form, cord('depth', 'Cords')),
     slider(form, cord('twist', 'Winding', { step: 0.1, text: times })),
     slider(form, cord('count', 'Cord count', { step: 1, text: String })),
-    colour(foot, zone('foot', 'Colour', { clear: without('foot') })),
-    slider(foot, zone('footHeight', 'Height', { limits: barkColourLimits.footHeight })),
-    colour(patch, zone('patch', 'Colour', { clear: without('patch') })),
-    slider(patch, zone('patches', 'Amount', { limits: barkColourLimits.patches })),
-    slider(patch, zone('patchSize', 'Size', { limits: barkColourLimits.patchSize, text: times })),
+    colour(foot, zone('foot', 'Colour', { section: 'barkFootName', clear: without('foot') })),
+    slider(
+      foot,
+      zone('footHeight', 'Height', { section: 'barkFootName', limits: barkColourLimits.footHeight }),
+    ),
+    colour(patch, zone('patch', 'Colour', { section: 'barkPatchName', clear: without('patch') })),
     slider(
       patch,
-      zone('patchLength', 'Length', { limits: barkColourLimits.patchLength, step: 0.1, text: times }),
+      zone('patches', 'Amount', { section: 'barkPatchName', limits: barkColourLimits.patches }),
+    ),
+    slider(
+      patch,
+      zone('patchSize', 'Size', {
+        section: 'barkPatchName',
+        limits: barkColourLimits.patchSize,
+        text: times,
+      }),
+    ),
+    slider(
+      patch,
+      zone('patchLength', 'Length', {
+        section: 'barkPatchName',
+        limits: barkColourLimits.patchLength,
+        step: 0.1,
+        text: times,
+      }),
     ),
   ]
   return (values) => {

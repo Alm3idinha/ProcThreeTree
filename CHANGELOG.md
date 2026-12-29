@@ -23,7 +23,7 @@ Press **B** to open **Draw branches**. The panel now has six tabs: Picture, Bran
 
 ## Tutorials
 
-[Ten trees, step by step](https://samg-coder.github.io/ProcThreeTree/docs/trees/overview.html): English oak, river red gum, Greek olive, snow gum, Italian stone pine, giant sequoia, bristlecone pine, Scots pine, weeping willow and silver birch. Each has steps, both pictures and an editable project.
+[Tree tutorials](https://samg-coder.github.io/ProcThreeTree/docs/trees/overview.html) for English oak, river red gum, Greek olive, snow gum, Italian stone pine, giant sequoia, bristlecone pine, Scots pine, weeping willow and silver birch, with settings, both pictures and the editable project.
 
 ![The ten finished trees](https://raw.githubusercontent.com/SamG-Coder/ProcThreeTree/v2.33.0/docs/images/trees/all.webp)
 

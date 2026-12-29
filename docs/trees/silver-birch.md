@@ -1,8 +1,8 @@
 # Silver birch
 
-A silver birch is slender and airy. Its branches rise, arch over and end in fine hanging twigs, and you can see the sky through the crown.
+Thin branches with short hanging twigs and an open crown.
 
-![Reference picture on the left and the finished silver birch from Studio on the right](../images/trees/silver-birch.webp)
+![Reference picture on the left and the result from Studio on the right](../images/trees/silver-birch.webp)
 
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
@@ -13,12 +13,12 @@ A silver birch is slender and airy. Its branches rise, arch over and end in fine
 ## Steps
 
 1. [Start with Silver Birch](https://samg-coder.github.io/ProcThreeTree/?view=draw&ground&species=Silver+Birch&seed=4). Choose **Picture → Add image** for the front picture, then **Side → Add image** for the side picture.
-2. **Trace the slender trunk to the top.** One light curve. Then Trunk: Thickness 75%, Tip width 3%.
+2. **Trace the trunk to the top.** Then Trunk: Thickness 75%, Tip width 3%.
 3. **Draw the arching branches.** Leafy, Thickness 110%, Tip width 5%, Side shoots 9, Hang 8%.
 4. **Turn to the side. Start new branches on: Trunk.** Trunk finds the stem behind the branches that point at you.
-5. **By colour, then Crown shape: Picture.** Branches 60, Hang 45%. The fine twigs hang in strands from the arches.
+5. **By colour, then Crown shape: Picture.** Branches 60, Hang 45%. Hang turns the new shoots downwards.
 6. **Match colours, then set two of them by hand.** Foot #6A6058, Height 12%. Leaf colour #A5CC58.
-7. **Leaves: Leaf scale 6.5%, Density 60%.** Small leaves with sky between them.
+7. **Leaves: Leaf scale 6.5%, Density 60%.** Leaves tab, All leaves.
 8. **Heat map.** Red is missing, blue is too much, green matches.
 9. Choose **Done**. **Save** keeps the drawing editable. **Export** makes GLB, FBX or engine files.
 
@@ -28,9 +28,9 @@ A silver birch is slender and airy. Its branches rise, arch over and end in fine
 
 ## Tips
 
-- The picture shows sky between almost all leaves. Studio notices that and fills the clumps instead of the entire outline.
-- 8% **Hang** in the brush settings is enough for a birch. 25% turns it into a willow.
-- This is the lightest tree of the ten. It suits a forest.
+- If the picture shows sky between the leaves, Studio fills only the leaf clumps, not the entire outline.
+- Brush **Hang**: 8% for a birch, 25% and more for a willow.
+- This project has 101,766 triangles, the fewest of the ten.
 
 ## Next
 

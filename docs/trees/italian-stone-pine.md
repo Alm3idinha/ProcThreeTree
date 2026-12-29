@@ -1,8 +1,8 @@
 # Italian stone pine
 
-The umbrella pine of the Mediterranean carries all its needles in one wide dome on top of a bare trunk.
+A bare trunk with an umbrella crown.
 
-![Reference picture on the left and the finished italian stone pine from Studio on the right](../images/trees/italian-stone-pine.webp)
+![Reference picture on the left and the result from Studio on the right](../images/trees/italian-stone-pine.webp)
 
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
@@ -17,10 +17,10 @@ The umbrella pine of the Mediterranean carries all its needles in one wide dome 
 3. **Fork the trunk into the umbrella limbs.** Bare, Thickness 200%, Tip width 8%. All start between the first fork and the crown.
 4. **Add thinner limbs between them.** Bare, Thickness 150%.
 5. **Turn to the side and draw the limbs in depth.** Side, Match view.
-6. **Bark: Bark scale 2, Weathering 10%, Root flare 15%.** Large plates, and a trunk that meets the ground like a column.
-7. **By colour, then Crown shape: Picture.** Branches 150. The flat lower edge of the umbrella follows the picture.
+6. **Bark: Bark scale 2, Weathering 10%, Root flare 15%.** Bark tab, Bark and Trunk form.
+7. **By colour, then Crown shape: Picture.** Branches 150. New branches start on your limbs and fill the leaf area.
 8. **Match colours.** Bark, patches, needles and new growth.
-9. **Leaves: Leaf scale 19%.** Shorter needles keep the crown inside the picture.
+9. **Leaves: Leaf scale 19%.** Leaves tab, All leaves.
 10. **Heat map.** Red is missing, blue is too much, green matches.
 11. Choose **Done**. **Save** keeps the drawing editable. **Export** makes GLB, FBX or engine files.
 
@@ -30,9 +30,9 @@ The umbrella pine of the Mediterranean carries all its needles in one wide dome 
 
 ## Tips
 
-- Let all large limbs start within a short piece of the trunk. That makes the umbrella.
-- Draw a few limbs in the side view as well. The dome then has the same depth from every side.
-- A small **Root flare** suits trees whose trunk meets the ground like a column.
+- Start all large limbs within a short piece of the trunk.
+- Draw at least two limbs in the side view to give the crown depth.
+- **Root flare** 15% keeps the foot of the trunk narrow.
 
 ## Next
 

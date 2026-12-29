@@ -8,8 +8,6 @@ Choose an upright tree or woody shrub. Press **B**, use the pencil in the viewpo
 
 ## Six tabs
 
-The panel follows the order of the work. Every tab stays available, so you can go back at any time.
-
 | Tab | Use it to |
 | --- | --- |
 | **Picture** | Add a front and a side picture, split them by colour, compare them with the tree and take over their colours. |

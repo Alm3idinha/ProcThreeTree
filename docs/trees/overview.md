@@ -1,6 +1,6 @@
-# Ten trees, step by step
+# Tree tutorials
 
-Each tutorial copies one real tree from a front and a side picture. You draw the trunk and the main limbs, and Studio grows the rest inside the picture.
+Draw ten real trees from a front and a side picture. Each page lists the strokes and settings, and has both pictures and the editable project.
 
 ![Ten finished trees: English oak, river red gum, Greek olive, snow gum, Italian stone pine, giant sequoia, bristlecone pine, Scots pine, weeping willow and silver birch](../images/trees/all.webp)
 
@@ -17,7 +17,7 @@ Each tutorial copies one real tree from a front and a side picture. You draw the
 | [Weeping willow](weeping-willow.md) | arching limbs, hanging strands | 647,514 |
 | [Silver birch](silver-birch.md) | thin arches, short hanging twigs, open crown | 101,766 |
 
-## The same six steps every time
+## Workflow
 
 1. **Picture:** add a front and a side picture with a plain or transparent background.
 2. **Branches:** trace the trunk, then draw only the thick limbs. Draw limbs in the side view as well.
@@ -28,7 +28,7 @@ Each tutorial copies one real tree from a front and a side picture. You draw the
 
 ## Use your own pictures
 
-The reference pictures in these tutorials were made with an image generator. Photos and drawings work the same way.
+The reference pictures in these tutorials were made with an image generator. Photos and drawings also work.
 
 - Show the entire tree from the ground up, straight from the side and from far away.
 - For the side picture, show the same tree from its right, at the same height.
@@ -36,6 +36,6 @@ The reference pictures in these tutorials were made with an image generator. Pho
 
 Prompt for a pair of pictures: *Front view and side view of the same mature silver birch, whole tree, photographed straight on from far away, trunk base at the bottom centre, plain white background, no ground, no shadow.*
 
-## Make a finished tree lighter
+## Reduce triangles
 
-These trees have 100,000 to 900,000 triangles. For a game, lower **Branches**, set **Branch cards** to **Crossed**, or export an **LOD bundle**. See [Levels of detail](../guides/levels.md).
+These trees have 100,000 to 900,000 triangles. To reduce them, lower **Branches**, set **Branch cards** to **Crossed**, or export an **LOD bundle**. See [Levels of detail](../guides/levels.md).

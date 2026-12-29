@@ -1,8 +1,8 @@
 # Ancient bristlecone pine
 
-Bristlecone pines live for thousands of years with most of their wood dead. The leaves cover only a few limbs on one side.
+Bare snags, wound cords and leaves on a few limbs only.
 
-![Reference picture on the left and the finished ancient bristlecone pine from Studio on the right](../images/trees/bristlecone-pine.webp)
+![Reference picture on the left and the result from Studio on the right](../images/trees/bristlecone-pine.webp)
 
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
@@ -15,13 +15,13 @@ Bristlecone pines live for thousands of years with most of their wood dead. The 
 1. [Start with Great Basin Bristlecone Pine](https://samg-coder.github.io/ProcThreeTree/?view=draw&ground&species=Great+Basin+Bristlecone+Pine&seed=4). Choose **Picture → Add image** for the front picture, then **Side → Add image** for the side picture.
 2. **Trace the trunk to the dead spire.** Then Trunk: Thickness 115%, Tip width 3%.
 3. **Draw the second stem and the live strip beside it.** Bare, Thickness 300%, Tip width 12%.
-4. **Draw the dead snags.** Bare, Thickness 280%, Tip width 2%: long pointed ends.
+4. **Draw the dead snags.** Bare, Thickness 280%, Tip width 2%.
 5. **Draw the live limbs.** Bare, Thickness 180%, Tip width 8%.
 6. **Turn to the side and give the crown depth.** Side, Match view. Same brush.
-7. **Bark: Surface Fibrous, Trunk form.** Root flare 55%, Cords 90%, Winding 1.1, Cord count 6: deep folds that wind around the trunk.
+7. **Bark: Surface Fibrous, Trunk form.** Root flare 55%, Cords 90%, Winding 1.1, Cord count 6.
 8. **By colour, then Crown shape: Picture.** Branches 90. Only the green parts of the picture get leaves.
 9. **Match colours, then change the bark.** Base colour #F4E4CC. Patches #D9A878, Amount 30%, Size 0.6, Length 8.
-10. **Leaves: Leaf scale 16%.** Short needles in small tufts.
+10. **Leaves: Leaf scale 16%.** Leaves tab, All leaves.
 11. **Draw the low tuft.** Leafy, Thickness 100%, Side shoots 9.
 12. **Heat map.** Red is missing, blue is too much, green matches.
 13. Choose **Done**. **Save** keeps the drawing editable. **Export** makes GLB, FBX or engine files.
@@ -33,8 +33,8 @@ Bristlecone pines live for thousands of years with most of their wood dead. The 
 ## Tips
 
 - Dead snags are **Bare** strokes with a large thickness and a 2% tip.
-- **By colour** keeps leaves off the dead wood. The crown only grows where the picture is green.
-- Patches with **Length** 8 colour the grain of the wood along the folds.
+- **By colour** limits the crown to the green areas of the picture.
+- **Length** 8 in **Patches** stretches the spots along the cords.
 
 ## Next
 

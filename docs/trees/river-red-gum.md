@@ -1,8 +1,8 @@
 # River red gum
 
-A river red gum from an Australian floodplain has smooth, patchy bark, a snapped limb and separate clumps of leaves with sky between them.
+Bark patches, a broken limb and separate leaf clumps.
 
-![Reference picture on the left and the finished river red gum from Studio on the right](../images/trees/river-red-gum.webp)
+![Reference picture on the left and the result from Studio on the right](../images/trees/river-red-gum.webp)
 
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
@@ -21,7 +21,7 @@ A river red gum from an Australian floodplain has smooth, patchy bark, a snapped
 7. **Crown shape: Picture, Branches 170.** The crown only grows where the picture has leaves. Gaps stay open.
 8. **Match colours.** Sets the bark, its foot and patches, the leaves and the new growth.
 9. **Bark: Surface Smooth, Base colour #FFF0DA, Weathering 5%.** Foot of the trunk: Colour #8F7F70, Height 16%. Patches: Colour #DDB596, Amount 28%, Size 0.6.
-10. **Leaves: Leaf scale 26%, Density 160%, Droop 130%.** Small leaves keep the gaps between the clumps open.
+10. **Leaves: Leaf scale 26%, Density 160%, Droop 130%.** Leaves tab, All leaves.
 11. **Heat map.** Red is missing, blue is too much, green matches.
 12. Choose **Done**. **Save** keeps the drawing editable. **Export** makes GLB, FBX or engine files.
 
@@ -31,9 +31,9 @@ A river red gum from an Australian floodplain has smooth, patchy bark, a snapped
 
 ## Tips
 
-- Patches are colours on the vertices. They need no extra texture and stay in every export.
-- A tip width of 22% makes a limb look broken off. Three thin strokes with 1% tips splinter it.
-- If leaves appear where the picture shows sky, lower **Leaf scale** before you lower **Branches**.
+- Patches are vertex colours. They need no extra texture and are included in every export.
+- **Tip width** 22% ends a limb with a wide cut. Three thin strokes with **Tip width** 1% add the splinters.
+- If leaves cover sky in the picture, lower **Leaf scale** before **Branches**.
 
 ## Next
 
