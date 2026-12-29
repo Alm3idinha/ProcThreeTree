@@ -4,6 +4,8 @@ Bark patches, a broken limb and separate leaf clumps.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/river-red-gum.webp)
 
+[Watch the video on YouTube](https://youtu.be/ZWZ0xm8Xh2M)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | River Red Gum | 189 | 522,200 | 78,247 |

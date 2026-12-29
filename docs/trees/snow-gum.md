@@ -4,6 +4,8 @@ Three stems from one base and long strips of bark.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/snow-gum.webp)
 
+[Watch the video on YouTube](https://youtu.be/sN-04dy6Ar0)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | Snow Gum | 186 | 617,866 | 74,748 |

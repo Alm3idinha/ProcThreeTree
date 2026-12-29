@@ -4,6 +4,8 @@ Two stems, wound cords on the trunk and small leaves.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/greek-olive.webp)
 
+[Watch the video on YouTube](https://youtu.be/2h9vnV_77r0)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | Mediterranean Olive | 169 | 632,040 | 73,728 |
