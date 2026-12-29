@@ -147,6 +147,7 @@ function sourceKey(part, recipe) {
     (recipe.epiphytes && part !== 'bark'
       ? '|mounts' + (part === 'geometry' ? JSON.stringify(recipe.epiphytes) : '')
       : '') +
+    (recipe.cords && part === 'geometry' ? '|cords' + JSON.stringify(recipe.cords) : '') +
     (recipe.barkColours && part === 'geometry' ? '|bark' + JSON.stringify(recipe.barkColours) + recipe.bark : '') +
     (recipe.deadStubs && part === 'geometry' ? '|stubs' + JSON.stringify(recipe.deadStubs) : '') +
     (recipe.rootSite && part === 'geometry' ? '|site' + JSON.stringify(recipe.rootSite) : '')

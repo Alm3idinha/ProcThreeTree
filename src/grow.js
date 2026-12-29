@@ -9,6 +9,7 @@ import { leafRecorder } from './leaf-transforms.js'
 import { coarse, customOrgan, organShape } from './designer.js'
 import { conditionShape, fracture, deposit, topple } from './conditions.js'
 import { pieceFrame } from './branch-pieces.js'
+import { cordShape, cordShare } from './cords.js'
 import { barkPainter } from './bark-colours.js'
 import { growSketch, strokeCurve } from './branch-growth.js'
 import { attachPlants } from './attachments.js'
@@ -415,6 +416,8 @@ function growBase(recipe) {
     // path samples, small terminal shoots and the user's ring multiplier.
     if (level === 1 && radius > 0.006 * h) sides = max(sides, rows === 3 ? 32 : 16)
     if (level === 2 && rows === 3 && radius > 0.002 * h) sides = max(sides, 16)
+    const cords = p.cords?.depth && level < 3 && cordShare(radius / h) > 0 && cordShape(p.cords, p.seed + grids.length)
+    if (cords && level) sides = max(sides, rows === 3 ? 72 : 44)
     // Few people see the stems behind cards of this size.
     if (boughs) sides = max(3, Math.ceil(sides * (level ? 0.35 : 0.55)))
     const usualSides = sides
@@ -724,8 +727,12 @@ function growBase(recipe) {
           k += (yew ? 0.149 : 0.064) * sin(8 * a + 1.57 * t + 0.31 * sin(13 * t)) * (1 - 0.6 * t)
         // It parts into a few uneven ridges there, as its own roots take hold.
         if (landing === 'base') k += (0.24 * cos(3 * a + phase) + 0.15 * cos(5 * a - 2 * phase)) * Math.exp(-t * 9)
+        const cord = cords && cords(a, distance / h, cordShare(rad / h))
+        if (cord) k += cord.out
         const b = wood.count
         let u = (s / sides) * loops + phase
+        // The grain follows the cords.
+        if (cord) u += (p.cords.twist * loops * distance) / h
         let v = distance / tileHeight + phase
         if (landing === 'down' && p.barkType === 'ringed') v = 0.03 + distance / (tileHeight * 15)
         // The sheaths of a crownshaft show their long fibres and no leaf scars.
@@ -795,7 +802,7 @@ function growBase(recipe) {
         const damp = (crownForm?.bole ? 0.25 : 1) * p.weathering * max(0, 1 - clearance / (h * 0.21))
         const moss = damp ? damp * (0.6 + 0.4 * sin(a * 4 + phase + t * 15)) : 0
         const ao = (0.6 + 0.4 * min(1, t * 7)) * (0.68 + 0.32 * min(1, clearance / (0.06 * h)))
-        const tint = ao * (1 + stain * 0.49)
+        const tint = ao * (1 + stain * 0.49) * (cord ? cord.light : 1)
         c.setRGB(tint * (1 - 0.52 * moss), tint * (1 + 0.09 * moss), tint * (1 - 0.45 * moss))
         // Prop roots are browner than the ringed stem that they carry.
         if (landing === 'down' && p.barkType === 'ringed') c.multiply(new T.Color(0.72, 0.56, 0.45))
@@ -815,6 +822,7 @@ function growBase(recipe) {
         const slope =
           0.12 * swell5 +
           0.1 * cos(13 * a + 5 * t + phase) +
+          (cord ? cord.slope : 0) +
           (flare ? flare * 0.39 * sin(9 * a + 2 * t) : 0)
         n.addScaledVector(axis, -slope * sa)
           .addScaledVector(other, slope * ca)

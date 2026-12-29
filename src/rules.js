@@ -23,6 +23,7 @@ import { countryNature } from './plants/countries/index.js'
 import { isRock, rockRules, rockLimits } from './rocks/catalog.js'
 import { epiphyteSettings } from './epiphyte-settings.js'
 import { barkColours } from './bark-colours.js'
+import { cordSettings } from './cords.js'
 import { deadStubSettings } from './dead-stub-settings.js'
 import { cutColour } from './cut-wood.js'
 import { isFan, isFrond } from './plants/frond-cards.js'
@@ -2521,6 +2522,7 @@ function baseRecipe(input) {
     r.epiphytes = epiphyteSettings(input.epiphytes)
   if (woody && input.barkColours != null && input.barkColours !== false)
     r.barkColours = barkColours(input.barkColours)
+  if (woody && input.cords != null && input.cords !== false) r.cords = cordSettings(input.cords)
   if (!plantKind[species] && input.deadStubs != null && input.deadStubs !== false)
     r.deadStubs = deadStubSettings(input.deadStubs)
   if (!plantKind[species] && input.growth != null && input.growth !== false)

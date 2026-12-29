@@ -1,4 +1,5 @@
 import { barkColourLimits } from '../src/bark-colours.js'
+import { cordLimits } from '../src/cords.js'
 import { shaderTools } from './shader/tools.js'
 import { compareStudy, studyReference } from '../src/studies/index.js'
 import { svg } from './icons.js'
@@ -140,6 +141,13 @@ const editable = {
     },
     additionalProperties: false,
   },
+  cords: {
+    type: 'object',
+    description:
+      'Thick cords in old wood, with hollows between them. depth is how far they stand out, twist how often they wind around over the height of the tree, count how many there are. Set enabled to false to clear.',
+    properties: { enabled: { type: 'boolean' }, ...fields(cordLimits, ([lo, hi]) => number(lo, hi)) },
+    additionalProperties: false,
+  },
   deadStubs: {
     type: 'object',
     description: 'Broken branches on a generated trunk. Set amount to 0 to remove them.',
@@ -156,7 +164,7 @@ function controls({ model }) {
           ? model.habit !== 'uprooted' && !!rootType(model.species)
           : key === 'deadStubs'
             ? supportsDeadStubs(model)
-            : key === 'barkColours'
+            : key === 'barkColours' || key === 'cords'
               ? Object.hasOwn(model, 'youngBark')
             : Object.hasOwn(model, key) || key === 'variant',
       ),

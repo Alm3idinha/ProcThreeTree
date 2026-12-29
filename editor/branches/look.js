@@ -1,5 +1,6 @@
 import { leafSizes } from '../../src/branch-sketch.js'
 import { barkColourLimits } from '../../src/bark-colours.js'
+import { cordLimits } from '../../src/cords.js'
 import { entries } from '../designer.js'
 import { syncPicker } from '../picker.js'
 
@@ -106,6 +107,14 @@ export function lookPanel({ limits, edit, stroke }) {
     set: (v) => edit(({ barkColours }) => ({ barkColours: { ...barkColours, [key]: v } })),
     ...rest,
   })
+  const cord = (key, title, rest) => ({
+    id: 'cords-' + key,
+    title,
+    limits: cordLimits[key],
+    get: ({ recipe }) => recipe.cords?.[key] ?? { depth: 0, twist: 1, count: 5 }[key],
+    set: (v) => edit(({ cords }) => ({ cords: { ...cords, [key]: v } })),
+    ...rest,
+  })
   const without = (key) => () =>
     edit(({ barkColours: { [key]: _, ...rest } }) => ({
       barkColours: rest.foot || rest.patch ? rest : false,
@@ -114,7 +123,8 @@ export function lookPanel({ limits, edit, stroke }) {
     one = $('leafOneFields'),
     bark = $('barkFields'),
     foot = $('barkFootFields'),
-    patch = $('barkPatchFields')
+    patch = $('barkPatchFields'),
+    form = $('trunkFormFields')
   const shows = [
     colour(leaves, paint('leaf', 'Leaf colour')),
     colour(leaves, paint('tips', 'New growth')),
@@ -153,6 +163,10 @@ export function lookPanel({ limits, edit, stroke }) {
     slider(bark, recipe('lichen', 'Lichen')),
     slider(bark, recipe('barkTransition', 'Rough base')),
     colour(bark, paint('youngBark', 'Young bark')),
+    slider(form, recipe('flare', 'Root flare')),
+    slider(form, cord('depth', 'Cords')),
+    slider(form, cord('twist', 'Winding', { step: 0.1, text: times })),
+    slider(form, cord('count', 'Cord count', { step: 1, text: String })),
     colour(foot, zone('foot', 'Colour', { clear: without('foot') })),
     slider(foot, zone('footHeight', 'Height', { limits: barkColourLimits.footHeight })),
     colour(patch, zone('patch', 'Colour', { clear: without('patch') })),
@@ -163,6 +177,8 @@ export function lookPanel({ limits, edit, stroke }) {
     $('leafOneName').textContent = values.name
     for (const show of shows) show(values)
     $('bark-footHeight').parentElement.hidden = !values.recipe.barkColours?.foot
+    for (const key of ['twist', 'count'])
+      $('cords-' + key).parentElement.hidden = !values.recipe.cords?.depth
     for (const key of ['patches', 'patchSize'])
       $('bark-' + key).parentElement.hidden = !values.recipe.barkColours?.patch
   }

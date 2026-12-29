@@ -3196,6 +3196,10 @@ connectStudio({
         const { enabled = true, ...zones } = patch.barkColours
         patch.barkColours = enabled ? { ...recipe.barkColours, ...zones } : false
       }
+      if (patch.cords) {
+        const { enabled = true, ...cords } = patch.cords
+        patch.cords = enabled ? { ...recipe.cords, ...cords } : false
+      }
       if (patch.deadStubs && !supportsDeadStubs(recipe))
         throw RangeError('Select a generated tree with woody branches for dead stubs')
       const next = rules({ ...recipe, ...patch })
@@ -3204,6 +3208,7 @@ connectStudio({
         if (
           key !== 'growth' &&
           key !== 'barkColours' &&
+          key !== 'cords' &&
           key !== 'epiphytes' &&
           key !== 'deadStubs' &&
           key !== 'rootSite' &&
