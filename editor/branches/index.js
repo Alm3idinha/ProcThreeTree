@@ -98,6 +98,7 @@ export function branchEditor({
       lean: 0,
       layers: 6,
       branches: 60,
+      hang: 0,
       foliage: 1,
       seed: 1,
     },

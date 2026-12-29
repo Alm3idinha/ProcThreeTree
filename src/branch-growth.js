@@ -29,6 +29,31 @@ export function growSketch(p, layout, links, axes, tools) {
   // Use the same branch, blade and collar writers as the species generator.
   // Each stroke has its own random streams. Editing a brush must never reseed
   // the trunk, subsequent strokes, or the leaves on their siblings.
+  // A shoot that leaves its branch, bends over and falls straight down.
+  function strand(base, normal, radius, brush, random) {
+    const drop = Math.min(base.y - 0.02 * h, brush.hang * h * (0.55 + 0.6 * random()))
+    if (drop < 0.012 * h) return
+    const out = normal.clone().setY(0)
+    if (out.lengthSq() < 0.01) out.set(Math.cos(6.28 * normal.x), 0, Math.sin(6.28 * normal.x))
+    out.setLength(Math.min(0.045 * h, 0.3 * drop) * (0.6 + 0.8 * random()))
+    const sway = random() * 6.28,
+      count = MathUtils.clamp(Math.round((drop / h) * 40), 5, 16)
+    const points = Array.from({ length: count + 1 }, (_, i) => {
+      const u = i / count,
+        s = 0.006 * h * u * Math.sin(5 * u + sway)
+      return base
+        .clone()
+        .addScaledVector(out, 1 - Math.exp(-6 * u))
+        .add(new V(s, -drop * (u - 0.13 * Math.sin(Math.PI * Math.min(1, 4 * u)) * (1 - u)), s))
+    })
+    const size = Math.max(0.0005 * h, Math.min(radius, 0.0022 * h))
+    const delta = points.at(-1).clone().sub(base)
+    const line = limb(base, delta, size, count, 4, 3, 0, 0.3, false, null, points)
+    const fac = brush.foliage
+    if (!fac) return
+    // Short twigs with leaves all along it keep the strand slim.
+    leaves(line, fac * MathUtils.clamp(drop / (0.05 * h), 0.6, 5), 0.1)
+  }
   function sprout(line, radius, length, brush, random, tree = false) {
     const count = brush.shoots
     const fac = brush.foliage
@@ -52,6 +77,10 @@ export function growSketch(p, layout, links, axes, tools) {
         .cross(Math.abs(forward.y) > 0.93 ? front : up)
         .normalize()
         .applyAxisAngle(forward, phase + i * 2.39996 + (random() - 0.5) * 0.55)
+      if (brush.hang) {
+        strand(base, normal, radius * (tree ? 0.2 : 0.16) * (1 - 0.6 * u), brush, random)
+        continue
+      }
       const reach =
         brush.reach * length * (tree ? 0.45 : 0.33) * (0.8 + random() * 0.37) * Math.sqrt(1 - 0.78 * u)
       const direction = normal

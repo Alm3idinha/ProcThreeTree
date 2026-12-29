@@ -1,7 +1,7 @@
 // Fills an outline with branches by space colonization (Runions, Lane and
 // Prusinkiewicz, 2007). The result is an ordinary drawing: a trunk and strokes
 // that can be bent, cut and drawn on. All lengths are shares of the tree height.
-import { branchLimit, sprayLimit } from './branch-sketch.js'
+import { branchLimit, hangLimits, sprayLimit } from './branch-sketch.js'
 
 export const crownShapes = [
   'round',
@@ -19,6 +19,7 @@ export const crownLimits = {
   from: [0.05, 0.85],
   lean: [-0.8, 0.8],
   branches: [8, branchLimit],
+  hang: [0, 1],
 }
 export const crownDefaults = {
   round: { width: 0.74, from: 0.3 },
@@ -236,6 +237,8 @@ function pictureSpace({ front, side, depth, stem }) {
     low,
     top,
     girth,
+    // Seen from the front only, for strands that fall through a layer.
+    seen: (x, y) => y > 0 && (ahead ? ahead(x, y) : at(y).all.some((r) => Math.abs(x - r.mid) < r.half)),
     box: [reach, back * depth],
     inside(x, y, z) {
       const l = at(y)
@@ -434,7 +437,8 @@ export function fillCrown(sketch, options = {}) {
   const room = branchLimit - limbs.length
   if (room < crownLimits.branches[0]) throw Error('Too many drawn branches for a crown. Cut some first.')
   const branches = Math.min(room, Math.round(value('branches', 60)))
-  const depth = value('depth', 1)
+  const depth = value('depth', 1),
+    hang = value('hang', 0)
   if (!(foliage >= 0 && foliage <= 2)) throw RangeError(`Invalid crown ${'foliage'}: use ${0} to ${2}`)
   if (!(layers >= 2 && layers <= 12)) throw RangeError(`Invalid crown ${'layers'}: use ${2} to ${12}`)
   const random = dice(seed)
@@ -475,6 +479,13 @@ export function fillCrown(sketch, options = {}) {
   trunk = { ...trunk, shoots: 0, foliage: 0 }
   const path = [[0, 0, 0], ...trunk.points]
 
+  // How far the leaves go on above or below a place. Small gaps do not count.
+  const seen = space.seen ?? ((x, y, z) => space.inside(x, y, z))
+  const way = ([x, y, z], sign) => {
+    let end = 0
+    for (let d = 0; d < 1 && d - end < 0.06; d += 0.012) if (seen(x, y + sign * d, z)) end = d
+    return end
+  }
   // Fewer, wider spaced points give fewer and longer branches.
   const cloud = []
   const cell = picture && branches > 80 ? 0.026 : 0.036
@@ -483,7 +494,8 @@ export function fillCrown(sketch, options = {}) {
     for (let x = -bx; x < bx; x += cell)
       for (let z = -bz; z < bz; z += cell) {
         const p = [x + random() * cell, y + random() * cell, z + random() * cell]
-        if (space.inside(...p)) cloud.push(p)
+        // Hanging shoots fill the lower part, so branches stay near the top.
+        if (space.inside(...p) && (!hang || way(p, 1) < 0.13 || random() > 0.9 * hang)) cloud.push(p)
       }
   if (cloud.length < 8) throw Error('This outline leaves no room for branches.')
   const most = 3200
@@ -603,10 +615,15 @@ export function fillCrown(sketch, options = {}) {
     const length = lengths(line).at(-1)
     if (gone.has(i + 1)) return
     const count = clamp(Math.round(length / 0.045), 2, 14)
+    const falls = [0.4, 0.7, 1].map((u) => way(line[Math.round(u * (line.length - 1))], -1))
+    const fall = tidy(Math.min(hangLimits[1], (hang * falls.reduce((sum, d) => sum + d)) / 3))
     const points = Array.from({ length: count }, (_, k) => {
       const f = ((k + 1) / count) * (line.length - 1),
         n = Math.min(line.length - 2, Math.floor(f))
-      return sub(mix(line[n], line[n + 1], f - n), base).map(tidy)
+      const p = sub(mix(line[n], line[n + 1], f - n), base)
+      // Hanging branches arch over towards their tips.
+      if (hang) p[1] -= Math.min(0.3 * length, 0.8 * (p[1] + base[1])) * hang * ((k + 1) / count) ** 2.4
+      return p.map(tidy)
     })
     result.push({
       id: above + i + 1,
@@ -616,9 +633,13 @@ export function fillCrown(sketch, options = {}) {
       points,
       width: tidy(clamp(0.75 + 1.1 * Math.sqrt(s.weight / heaviest), 0.2, 3)),
       taper: 0.08,
-      shoots: clamp(Math.round(length / (near * 0.42)), 3, 9),
+      shoots:
+        fall > 0.02
+          ? clamp(Math.round(length / 0.014), 6, 16)
+          : clamp(Math.round(length / (near * 0.42)), 3, 9),
       reach: tidy(clamp((near * (picture ? 2 : 3)) / length, 0.2, 2)),
       foliage,
+      ...(fall > 0.02 && { hang: fall }),
       variation: 0,
       grown: true,
     })

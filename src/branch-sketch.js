@@ -46,7 +46,10 @@ function leafLook({ leafSize, leafColour }) {
   const size = leafSize == null ? 1 : number(leafSize, ...leafSizes, 'leaf size')
   return { ...(size !== 1 && { leafSize: size }), ...(leafColour != null && { leafColour }) }
 }
+// Side shoots can fall in long strands. The value is their length.
+export const hangLimits = [0, 0.6]
 function stroke(value, trunk) {
+  const hang = value?.hang == null ? 0 : number(value.hang, ...hangLimits, 'hang')
   check(value && typeof value === 'object', 'stroke')
   const knots = value.knots && spline(value.knots)
   const points = knots ? curvePoints(knots, pointLimit) : value.points
@@ -73,6 +76,7 @@ function stroke(value, trunk) {
     reach: number(value.reach ?? 1, 0.2, 2, 'shoot length'),
     foliage: number(value.foliage ?? (trunk ? 0 : 1), 0, 2, 'foliage'),
     variation: number(value.variation ?? 0, 0, 1000000, 'variation', true),
+    ...(hang > 0 && { hang }),
     ...leafLook(value),
     ...(trunk && value.from != null && { from: number(value.from, 0.05, 0.9, 'crown start') }),
   }

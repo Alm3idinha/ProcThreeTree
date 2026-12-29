@@ -35,6 +35,7 @@ const sliders = {
     ['lean', 'Lean', -0.8, 0.8, 0.02, share],
     ['layers', 'Tiers', 2, 12, 1, String],
     ['branches', 'Branches', 8, 192, 1, String],
+    ['hang', 'Hang', 0, 1, 0.05, share],
   ],
 }
 function sliderGroup(group, box, set) {
@@ -65,6 +66,7 @@ const fields = [
   ['taper', 'Tip width', 0.01, 0.8, 0.01],
   ['shoots', 'Side shoots', 0, 16, 1],
   ['reach', 'Shoot length', 0.2, 2, 0.05],
+  ['hang', 'Hang', 0, 0.6, 0.01],
   ['foliage', 'Foliage', 0, 2, 0.05],
 ]
 function range([key, title, min, max, step], actions) {
@@ -83,8 +85,10 @@ function range([key, title, min, max, step], actions) {
   label.append(input, output)
   $('pencilFields').append(label)
   return (brush) => {
-    input.value = brush[key]
-    input.disabled = key === 'reach' && !brush.shoots
+    input.value = brush[key] ?? 0
+    // Hanging shoots have their own length.
+    input.disabled =
+      ['reach', 'hang'].includes(key) && (!brush.shoots || (key === 'reach' && brush.hang > 0))
     update()
   }
 }
