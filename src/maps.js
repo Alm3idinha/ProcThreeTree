@@ -5,7 +5,7 @@ import { nativeLeaf, leafPanels } from './plants/native-leaves.js'
 import { customOrgan, organShape } from './designer.js'
 import { gumBlossom } from './plants/australian-trees.js'
 import { markLeaf } from './plants/countries/new-zealand/coast-models.js'
-import { paintGumSpray, paintBranchCards, branchCardTiles } from './plants/gum-spray.js'
+import { paintGumSpray, paintBranchCards, branchCardTiles, placedCardTiles } from './plants/gum-spray.js'
 import { outlineWidth, veinPattern, edgeOffset } from './leaf-design.js'
 import { conditionMaterial } from './conditions.js'
 import { paintNature } from './nature/texture.js'
@@ -19,7 +19,7 @@ import { foliageMips } from './foliage-mips.js'
 import { flowerSurface } from './plants/flower-surface.js'
 import { paintShrubBlooms } from './plants/shrub-blooms.js'
 import { fruitPatch, paintFruitPatch } from './plants/tree-fruit.js'
-import { isCard, isTreeMesh, floweringShape, fruitShape, shrubs, plantKind, usesBranchCards } from './plants/catalog.js'
+import { isCard, isTreeMesh, floweringShape, fruitShape, shrubs, placesCards, plantKind, usesBranchCards } from './plants/catalog.js'
 import { paintCover } from './plants/paint.js'
 import * as T from 'three'
 import { noiseSource } from './noise.js'
@@ -82,13 +82,16 @@ export function generateMaps(input = {}, kind = 'bark') {
   if (!wood && isTreeMesh(p)) flowerSurface(p, p.shape, buffers)
   const spec = !wood && nativeLeaf(p)
   if (spec) leafPanels(spec, buffers, tint, usesBranchCards(p) && !p.legacyBranchCards)
-  const cards = !wood && usesBranchCards(p)
-  const tiles = cards && branchCardTiles(p, organShape(p))
+  const placed = !wood && !p.asset && placesCards(p)
+  const cards = placed || (!wood && usesBranchCards(p))
+  const tiles = placed
+    ? placedCardTiles(p, foliageProfile(p), organShape(p))
+    : cards && branchCardTiles(p, organShape(p))
   const material = { ...buffers, normal }
   if (cards && p.images?.leaf) applyImages(p, 'leaf', material, p.asset ? [1] : [0], true)
   // Blades on a shrub's card each turn their own way.
   if (cards && plantKind[p.species] === 'shrub') buffers.tilt = new Float32Array(2 * n * n)
-  if (cards) paintBranchCards(p, p.asset ? { width: 0.12 } : foliageProfile(p), buffers, organShape(p))
+  if (cards) paintBranchCards(p, p.asset ? { width: 0.12 } : foliageProfile(p), buffers, organShape(p), tiles)
   for (let j = 0, i = 0; j < n; j++)
     for (let x = 0; x < n; x++, i++) {
       let dx =
@@ -118,6 +121,7 @@ export function generateMaps(input = {}, kind = 'bark') {
       const blades = p.stemCount ? [1] : cards ? [0] : paired ? [0, 1] : isTreeMesh(p) ? [0, 1, 2] : [0, 1, 2, 3]
       applyImages(p, 'leaf', material, blades)
       if (cards) applyImages(p, 'card', material, tiles)
+      for (const i of [1, 2]) if (tiles?.[i]) applyImages(p, 'card' + (i + 1), material, [tiles[i]])
     }
   }
   if (!wood && fruitPatch(p)) paintFruitPatch(material, n)

@@ -6,6 +6,19 @@ Choose an upright tree or woody shrub. Press **B**, use the pencil in the viewpo
 
 [Download the editable oak](../files/drawn-english-oak.json). In Studio, choose **Open**, select the JSON, press **B** and select **Branch 1**. Drag its white base higher up the trunk. **Branch 7** moves with it.
 
+## Six tabs
+
+| Tab | Use it to |
+| --- | --- |
+| **Picture** | Add a front and a side picture, split them by colour, compare them with the tree and take over their colours. |
+| **Branches** | Draw, bend, mirror and list branches. Set the brush. |
+| **Crown** | Fill a shape or a picture with branches. |
+| **Leaves** | Change all leaves or those of one branch. Spray leaves and twigs. |
+| **Bark** | Choose the bark, colour its foot and patches, and shape the trunk. |
+| **Pieces** | Save branches and flat cards and place them again on any tree. |
+
+For complete examples, follow the [tree tutorials](../trees/overview.md).
+
 ## From the ground up
 
 1. Choose **Start from ground**. Begin at the ground marker or place the base anywhere in the view and drag upwards. The first completed stroke replaces the tree. **Undo** restores it. Press **Esc** before finishing to cancel a stroke.
@@ -31,6 +44,20 @@ Recreate a tree you know from a photo or a drawing. A picture taken from far awa
 | **Opacity** | Fade the picture. |
 | Mirror button | Flip the picture left to right. |
 
+Studio finds the foot of the trunk and stands it on the ground marker, also when low limbs or grass touch the ground.
+
+### Split a picture by colour
+
+Choose **By colour**. The wood of the picture moves behind your model and its leaves move in front of it. **Wood**, **Leaves** and **Both layers** choose what you see. If leaves end up in the wood layer, move **Leaf colours** to the right. This needs a plain or transparent background.
+
+### Compare with a heat map
+
+Choose **Heat map**. Red parts of the picture are missing in your tree, blue parts of your tree are too much and green parts match. The three buttons below show the match in percent for the **Outline**, the **Wood** and the **Leaves**. The map updates when the tree changes. Check the **Side** picture as well.
+
+### Take over the colours
+
+**Match colours** reads the bark, the foot of the trunk, patches on the bark, the leaves and the new growth from the picture. Adjust the result in the **Leaves** and **Bark** tabs.
+
 The picture stays on your computer. **Save** stores a copy in the project file. Share links and exported models leave it out.
 
 ## Grow a crown in a shape
@@ -42,7 +69,8 @@ Under **Crown shape**, choose **Round**, **Spreading**, **Column**, **Cone**, **
 | **Width**, **Depth** | Set the crown's size from the front and from the side. |
 | **Crown start** | Set how much of the trunk stays bare. |
 | **Lean** | Push the crown to one side, as wind does. |
-| **Branches** | Set how many branches fill the shape, from 8 to 96. |
+| **Branches** | Set how many branches fill the shape, from 8 to 192. |
+| **Hang** | Let side shoots fall in strands, as on a weeping willow or a birch. |
 | **Tiers** | Set the number of separate pads, as on a cloud-pruned pine. |
 | **With leaves**, **Branches only** | Grow the entire crown, or the wood alone. |
 | **Vary** | Grow another crown in the same shape. |
@@ -55,9 +83,15 @@ To change an automatic crown, select its trunk. Drag a green dot at the side of 
 
 ### Use pictures of a tree
 
-A picture works as a stencil. Add one under **Reference image**, then choose **Picture** under **Crown shape**. Studio reads the outline, the bend of the trunk and its thickness, and fills the outline with branches. Gaps between pads of leaves stay open.
+A picture works as a stencil. Add one under **Reference image**, then choose **Picture** under **Crown shape**. Studio reads the outline, the bend of the trunk and its thickness, and fills the outline with branches. Gaps between pads of leaves stay open. Limbs you drew before stay where they are, and the new branches grow out of them.
 
 One picture gives the crown its height and width. Add a second picture under **Side**, seen from the right of the tree, to set its depth. Both need a plain or transparent background and the entire tree from the ground up. Photos, drawings and generated pictures all work.
+
+## Choose where a branch starts
+
+**Start new branches on** has two choices. **Nearest wood** starts at the wood closest to you. **Trunk** starts on the trunk even if another limb is in front of it. Use it for the side picture, where the limbs of the front view point towards you.
+
+**Hang** in the brush settings makes the side shoots of a branch fall straight down. The value is their length as a share of the tree height. 8% suits a birch.
 
 ## Repeat branches around the stem
 
@@ -78,6 +112,32 @@ Choose **Spray brush** or press **S**, then drag over wood. Small shoots grow wh
 - **Brush size**, **Shoot length** and **Amount** set the brush. **Remove all** clears everything you sprayed.
 - For full control over the leaves, grow a crown with **Branches only** and spray the leaves where you want them.
 
+## Control the leaves
+
+Under **All leaves**, set the colour, new growth, colour variation, leaf scale, density, spacing, droop, curl, twist, fold, cupping and autumn. Select a branch to give its leaves another size or colour under its name. **Foliage** in the **Branches** tab sets how many leaves the branch has.
+
+## Shape and colour the bark
+
+| Control | Result |
+| --- | --- |
+| **Surface**, **Bark scale**, **Bark relief** | Choose the bark of any species and set its size and depth. |
+| **Root flare** | Widen the base of the trunk. |
+| **Cords**, **Winding**, **Cord count** | Shape old wood into 3 to 9 thick cords and wind them around the trunk. Thin branches stay round. |
+| **Foot of the trunk** | Colour the lowest part of the trunk up to **Height**. |
+| **Patches** | Colour patches of shed bark. Set their **Amount**, **Size** and **Length**. They run along each limb. |
+
+The foot and the patches are vertex colours. Every mesh export contains them.
+
+## Save and reuse pieces
+
+1. Select a branch with **Shape** and open **Pieces**.
+2. **Save branch** keeps the branch with everything that grows on it. **Make card** takes a transparent picture of it from your point of view and makes a flat branch card. **Close-up** zooms in on the branch first.
+3. Choose a saved piece, then click wood to place it. Drag to aim. Scroll while you drag to turn it. **Esc** stops.
+4. **Size**, **Turn** and **Mirror** change the next copy. **Vary** turns and scales each copy a little differently.
+5. For a card, **Use on every twig** replaces all twigs of the tree with it.
+
+Pieces stay in this browser and work on every tree. The project and its exports contain the copies you placed. One tree can hold several different cards.
+
 ## Ideas for different trees
 
 | Tree | Steps |
@@ -87,6 +147,8 @@ Choose **Spray brush** or press **S**, then drag over wood. Small shoots grow wh
 | Umbrella acacia | Flat-top Acacia, **Umbrella**, a high **Crown start** and few branches. |
 | Winter tree | **Vase** with **Branches only**. |
 | Regular conifer | Set **Fan out** to 5 branches and 360°, then draw one branch for each level. |
+| Weeping willow | Heavy arching limbs, then **Picture** with **Hang** at 65%. |
+| Ancient olive | **Cords** 80%, **Winding** 1.4 and small leaves. |
 | Pollarded willow | A short trunk, a few short **Bare** branches, then **Leaves** sprayed on their ends. |
 | A tree you know | A front and a side picture, then **Picture**. |
 
@@ -147,11 +209,11 @@ This tool draws branches on wood. For vines on a wall, a ledge or another model,
 
 You can add branches to a generated tree without starting over. The original procedural branches serve as attachment points. **Shape** and **Delete** operate on your strokes. When a procedural fork disappears after a settings change, the attached stroke moves to the closest surviving ancestor. The saved attachment stays available if the fork returns.
 
-Each project supports a trunk, up to 96 drawn branches and up to 600 sprayed shoots. Studio resamples each stroke to at most 32 points and stores attachments relative to their parent. A dense drawing can reach the geometry budget sooner. Reduce **Side shoots** or **Foliage** on long branches if prompted. For large drawings, use a JSON file instead of a share link.
+Each project supports a trunk, up to 192 drawn branches and up to 600 sprayed shoots. Studio resamples each stroke to at most 32 points and stores attachments relative to their parent. A dense drawing can reach the geometry budget sooner. Reduce **Side shoots** or **Foliage** on long branches if prompted. For large drawings, use a JSON file instead of a share link.
 
 ## Draw from code or an agent
 
-Three WebMCP tools use the same functions: `treegen_sketch`, `treegen_draw` and `treegen_reference`. See [Draw a tree](../reference/webmcp.md#draw-a-tree). In the library, use `drawTree` and `fillCrown`:
+Four WebMCP tools use the same functions: `treegen_sketch`, `treegen_draw`, `treegen_reference` and `treegen_card`. See [Draw a tree](../reference/webmcp.md#draw-a-tree). In the library, use `drawTree` and `fillCrown`:
 
 ```js
 import { createTree, drawTree } from 'threejs-tree-gen'

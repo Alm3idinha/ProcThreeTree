@@ -1,3 +1,46 @@
+# TreeGen Studio 2.33.0
+
+[Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.33.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.33.0/TreeGen-Engines.zip) · [Tree tutorials](https://samg-coder.github.io/ProcThreeTree/docs/trees/overview.html)
+
+## Match a tree to a picture
+
+Press **B** to open **Draw branches**. The panel now has six tabs: Picture, Branches, Crown, Leaves, Bark and Pieces.
+
+- **By colour:** put the wood of a reference picture behind the model and its leaves in front.
+- **Heat map:** see what is missing or too much, with the match in percent for the outline, the wood and the leaves.
+- **Match colours:** take the colours of bark, leaves and new growth from the picture.
+- **Crown shape: Picture** grows new branches out of the limbs you drew and leaves gaps between clumps open.
+- **Hang:** let shoots fall in strands, for willows and birches.
+- **Start new branches on: Trunk** starts behind limbs that are in the way.
+- Pictures with low limbs or grass now stand on the foot of the trunk.
+
+## Leaves, bark and reusable pieces
+
+- **Leaves:** all leaf settings in one tab, and another size or colour for the leaves of one branch.
+- **Bark:** choose the surface, colour the foot of the trunk and add patches of shed bark.
+- **Cords:** wind old wood into thick folds.
+- **Pieces:** save a branch with everything on it, or make a flat branch card from it. Place, turn and scale copies on any tree.
+
+## Tutorials
+
+[Tree tutorials](https://samg-coder.github.io/ProcThreeTree/docs/trees/overview.html) for English oak, river red gum, Greek olive, snow gum, Italian stone pine, giant sequoia, bristlecone pine, Scots pine, weeping willow and silver birch, with settings, both pictures and the editable project.
+
+![The ten finished trees](https://raw.githubusercontent.com/SamG-Coder/ProcThreeTree/v2.33.0/docs/images/trees/all.webp)
+
+## Draw from code or an agent
+
+- `treegen_card` makes a branch card. `treegen_draw` has the new steps `place` and `card`.
+- `treegen_reference` splits pictures, takes over their colours and measures the match.
+- New recipe fields: `cords` and `barkColours`. The library exports `takePiece`, `placePiece` and `placeCard`.
+
+## Languages
+
+The drawing tool has corrected wording in nine languages.
+
+Your saved plants and `.treegen` files still work.
+
+[Changes since 2.32.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.32.0...v2.33.0) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.33.0/SHA256SUMS)
+
 # TreeGen Studio 2.32.0
 
 [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.32.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.32.0/TreeGen-Engines.zip) · [Draw branches guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.32.0/docs/guides/draw-branches.md)

@@ -2,7 +2,7 @@ import { shadeGeometry } from './shader/bake.js'
 import { mountPoint } from './attachments.js'
 import { sortLeafDraw } from './leaf-opacity.js'
 import { leafWind, wispGrid } from './leaf-wind.js'
-import { isOrgan, proceduralModel, reducedLeafWriter } from './leaf-transforms.js'
+import { isOrgan, isPlacedCard, proceduralModel, reducedLeafWriter } from './leaf-transforms.js'
 import * as T from 'three'
 import { isFarmCrop, isPatchMesh, cardLayouts, plantKind } from './plants/catalog.js'
 import { cardGeometry, lightCrop } from './grow.js'
@@ -288,14 +288,17 @@ function grids(tree, factor, emit, emitLeaf) {
       const sample = paired || cards === 'crossed' ? Math.floor(i / 2) : i
       // Sampling at the same angle as the rosette spiral keeps just
       // one wedge of each tuft. Use an independent sequence instead.
-      if ((sample * (rosette ? 0.754877666 : 0.61803398875)) % 1 >= keep) continue
+      // A card placed by hand stands for a whole branch, so no level loses it.
+      const placed = isPlacedCard(crown.leafFrames, i)
+      if (!placed && (sample * (rosette ? 0.754877666 : 0.61803398875)) % 1 >= keep) continue
+      const grow = placed ? 1 : scale
       const support = loose ? undefined : anchors?.at(i), shift = loose ? anchors?.shift(i) : undefined
       // Most flowers are wound the other way round, to face the way their light points.
       // In a thinned head the backs show too. Level their light, or they would go dark.
       const bloom = emit && isOrgan(crown.leafFrames, i) && { flip: faces?.[i * 6 * rows * cols] === i * stride + 1, level }
       const width = w === 2 && folded < 1 && (i * 0.7548776662) % 1 >= folded ? 1 : w
-      grid(i * stride, rows, cols, h, width, scale, support, shift, 0, undefined, undefined, bloom)
-      emitLeaf?.(i, scale, support, shift)
+      grid(i * stride, rows, cols, h, width, grow, support, shift, 0, undefined, undefined, bloom)
+      emitLeaf?.(i, grow, support, shift)
       leaves++
     }
     // Dogwood cymes follow the blade grids: stalk, then five pedicel/drupes.

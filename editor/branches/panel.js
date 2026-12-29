@@ -34,7 +34,8 @@ const sliders = {
     ['from', 'Crown start', 0.05, 0.85, 0.01, share],
     ['lean', 'Lean', -0.8, 0.8, 0.02, share],
     ['layers', 'Tiers', 2, 12, 1, String],
-    ['branches', 'Branches', 8, 96, 1, String],
+    ['branches', 'Branches', 8, 192, 1, String],
+    ['hang', 'Hang', 0, 1, 0.05, share],
   ],
 }
 function sliderGroup(group, box, set) {
@@ -65,6 +66,7 @@ const fields = [
   ['taper', 'Tip width', 0.01, 0.8, 0.01],
   ['shoots', 'Side shoots', 0, 16, 1],
   ['reach', 'Shoot length', 0.2, 2, 0.05],
+  ['hang', 'Hang', 0, 0.6, 0.01],
   ['foliage', 'Foliage', 0, 2, 0.05],
 ]
 function range([key, title, min, max, step], actions) {
@@ -83,8 +85,10 @@ function range([key, title, min, max, step], actions) {
   label.append(input, output)
   $('pencilFields').append(label)
   return (brush) => {
-    input.value = brush[key]
-    input.disabled = key === 'reach' && !brush.shoots
+    input.value = brush[key] ?? 0
+    // Hanging shoots have their own length.
+    input.disabled =
+      ['reach', 'hang'].includes(key) && (!brush.shoots || (key === 'reach' && brush.hang > 0))
     update()
   }
 }
@@ -92,6 +96,28 @@ export function branchPanel(actions) {
   const ranges = fields.map((f) => range(f, actions))
   const presetButtons = [...$('pencilPresets').children]
   for (const b of presetButtons) b.onclick = () => actions.preset(b.dataset.brush)
+  // One tab for each job. A click on a branch opens the tab that edits it.
+  const tabs = [...$('pencilTabs').children],
+    sections = [...$('branchEditor').querySelectorAll(':scope > [data-tab]')]
+  let tab = 'branches'
+  // A crown needs a trunk, so until there is one its tab shows how to draw it.
+  const intro = () => {
+    const wanted = ['picture', 'branches'].includes(tab) || (tab === 'crown' && $('stencilPanel').hidden)
+    $('pencilIntro').classList.toggle('offTab', !wanted)
+  }
+  function open(name) {
+    tab = name
+    for (const b of tabs) b.setAttribute('aria-selected', b.dataset.tab === name)
+    for (const s of sections) s.classList.toggle('offTab', s.dataset.tab !== name)
+    intro()
+  }
+  for (const b of tabs)
+    b.onclick = () => {
+      actions.tab(b.dataset.tab)
+      open(b.dataset.tab)
+      $('scroll').scrollTop = 0
+    }
+  open(tab)
   const buttons = {
     New: actions.ground,
     Ground: actions.ground,
@@ -119,6 +145,8 @@ export function branchPanel(actions) {
     RemovePoint: actions.removePoint,
   }
   for (const [id, run] of Object.entries(buttons)) $('pencil' + id).onclick = run
+  const hosts = [...$('pencilHosts').children]
+  for (const b of hosts) b.onclick = () => actions.host(b.dataset.host)
   const modes = [...$('pencilModes').children]
   for (const b of modes) b.onclick = () => actions.symmetry({ mode: b.dataset.mode })
   const spread = ['count', 'angle'].map((key) => {
@@ -181,6 +209,7 @@ export function branchPanel(actions) {
     moving,
     point,
     symmetry,
+    host,
     autoCrown,
     links,
     spray,
@@ -246,6 +275,7 @@ export function branchPanel(actions) {
     for (const b of cans) b.setAttribute('aria-pressed', b.dataset.spray === can.kind)
     showCan(can)
     $('stencilPanel').hidden = blank || spray
+    intro()
     for (const b of shapes) {
       b.setAttribute('aria-pressed', b.dataset.stencil === stencil.shape)
       if (b.dataset.stencil === 'picture') b.hidden = !pictures
@@ -270,6 +300,8 @@ export function branchPanel(actions) {
     $('pencilAuto').hidden = !blank
     $('pencilAuto').setAttribute('aria-pressed', autoCrown)
     $('pencilSymmetry').hidden = blank
+    $('pencilStart').hidden = blank || spray || shape
+    for (const b of hosts) b.setAttribute('aria-pressed', b.dataset.host === host)
     for (const b of modes) b.setAttribute('aria-pressed', b.dataset.mode === symmetry.mode)
     $('pencilSpread').hidden = symmetry.mode !== 'fan'
     for (const show of spread) show(symmetry)
@@ -338,5 +370,14 @@ export function branchPanel(actions) {
     list.innerHTML = rows.join('')
     history(blank)
   }
-  return { show, history, sync, act: (name) => actions[name]() }
+  return {
+    show,
+    history,
+    sync,
+    open,
+    get tab() {
+      return tab
+    },
+    act: (name) => actions[name](),
+  }
 }

@@ -314,8 +314,15 @@ export function branchCardTiles(p, organ) {
   return hasOrgans(organ) ? [1, 3] : [1, 2, 3]
 }
 
-export function paintBranchCards(p, profile, buffers, organ) {
-  const tiles = branchCardTiles(p, organ)
+// The parts of the leaf texture that hold placed cards. The leaves keep the rest.
+export function placedCardTiles(p, profile, organ) {
+  const own = gumSprayScale(p, profile) || profile.sunTile
+  return branchCardTiles(p, organ)
+    .filter((tile) => tile !== 1 || !own)
+    .reverse()
+}
+
+export function paintBranchCards(p, profile, buffers, organ, tiles = branchCardTiles(p, organ)) {
   const flowering = hasOrgans(organ) && !ownBlooms(p, organ) && (p.development == null || p.development > 0.16)
   for (const tile of tiles) paintBranchCard(p, profile, buffers, flowering, tile)
 }

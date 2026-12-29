@@ -152,6 +152,81 @@
    ]
   },
   {
+   "id": "trees",
+   "title": "Tree tutorials",
+   "summary": "Draw ten real trees from pictures.",
+   "pages": [
+    {
+     "path": "overview",
+     "title": "Tree tutorials",
+     "description": "Draw ten real trees from a front and a side picture, with settings, pictures and editable projects.",
+     "tags": [
+      "beginner"
+     ]
+    },
+    {
+     "path": "english-oak",
+     "title": "Ancient English oak",
+     "description": "Draw this tree from two pictures: thick limbs, ribs on the trunk, dead tips.",
+     "tags": []
+    },
+    {
+     "path": "river-red-gum",
+     "title": "River red gum",
+     "description": "Draw this tree from two pictures: patches of bark, a broken limb, open clumps.",
+     "tags": []
+    },
+    {
+     "path": "greek-olive",
+     "title": "Ancient Greek olive",
+     "description": "Draw this tree from two pictures: wound trunk, two stems, small leaves.",
+     "tags": []
+    },
+    {
+     "path": "snow-gum",
+     "title": "Alpine snow gum",
+     "description": "Draw this tree from two pictures: several stems, long strips of bark.",
+     "tags": []
+    },
+    {
+     "path": "italian-stone-pine",
+     "title": "Italian stone pine",
+     "description": "Draw this tree from two pictures: bare trunk, forks close together, flat lower edge.",
+     "tags": []
+    },
+    {
+     "path": "giant-sequoia",
+     "title": "Giant sequoia",
+     "description": "Draw this tree from two pictures: huge trunk, upright folds, elbows.",
+     "tags": []
+    },
+    {
+     "path": "bristlecone-pine",
+     "title": "Ancient bristlecone pine",
+     "description": "Draw this tree from two pictures: dead spires, wound wood, few leaves.",
+     "tags": []
+    },
+    {
+     "path": "scots-pine",
+     "title": "Old Scots pine",
+     "description": "Draw this tree from two pictures: two-coloured trunk, layers of needles, stubs.",
+     "tags": []
+    },
+    {
+     "path": "weeping-willow",
+     "title": "Weeping willow",
+     "description": "Draw this tree from two pictures: arching limbs, hanging strands.",
+     "tags": []
+    },
+    {
+     "path": "silver-birch",
+     "title": "Silver birch",
+     "description": "Draw this tree from two pictures: thin arches, short hanging twigs, open crown.",
+     "tags": []
+    }
+   ]
+  },
+  {
    "id": "guides",
    "title": "Studio guides",
    "summary": "How each part of the tree editor works.",

@@ -10,9 +10,22 @@ import {
   spreadLimits,
   unlink,
 } from './branch-symmetry.js'
+import { pieceLimits, placeCard, placePiece, takePiece } from './branch-pieces.js'
 import { crownLimits, fillCrown } from './branch-fill.js'
 
-const strokeKeys = ['points', 'knots', 'width', 'taper', 'shoots', 'reach', 'foliage', 'variation']
+const strokeKeys = [
+  'points',
+  'knots',
+  'width',
+  'taper',
+  'shoots',
+  'reach',
+  'hang',
+  'foliage',
+  'variation',
+  'leafSize',
+  'leafColour',
+]
 const copyKeys = ['mode', 'count', 'angle']
 export const drawSteps = {
   trunk: [...strokeKeys, 'from'],
@@ -21,8 +34,10 @@ export const drawSteps = {
   copy: ['branch', ...copyKeys],
   unlink: ['branch'],
   cut: ['branch'],
-  crown: ['shape', ...Object.keys(crownLimits), 'layers', 'seed', 'foliage', 'trunk'],
-  leaves: ['branch', 'amount'],
+  crown: ['shape', ...Object.keys(crownLimits), 'layers', 'seed', 'foliage', 'trunk', 'limbs'],
+  place: ['branch', 'parent', 't', 'to', 'turn', 'size', 'flip'],
+  card: ['parent', 't', 'to', 'card', 'turn'],
+  leaves: ['branch', 'amount', 'size', 'colour'],
   spray: ['branch', 'from', 'to', 'count', 'length', 'bare', 'seed'],
   erase: ['branch'],
   clear: [],
@@ -31,14 +46,19 @@ export const drawSteps = {
 export const drawHelp = {
   units:
     'points, lengths and widths are shares of the tree height, +Y up. points are offsets from the start.',
-  trunk: 'points of a new stem from the ground. width, taper, shoots and foliage are optional.',
+  trunk:
+    'points of a new stem from the ground. width, taper, shoots, foliage and hang are optional. hang is the length of side shoots that fall straight down, 0 to 0.6.',
   branch:
     'grows at t (0 to 1) along stem parent, 0 is the trunk. mode mirror or fan repeats it around the stem.',
   change: 'new values for one branch and its linked copies. branch 0 is the trunk.',
   copy: 'mode mirror, or mode fan with count and angle. copies stay linked until unlink.',
   crown:
-    'fills a shape with branches, or the reference pictures with shape picture. foliage 0 grows wood only. a drawn trunk stays, trunk new replaces it.',
-  leaves: 'amount 0 to 2 for one branch, or for the entire drawing.',
+    'fills a shape with branches, or the reference pictures with shape picture. foliage 0 grows wood only. drawn trunks and limbs stay and carry the crown. trunk new replaces the trunk, limbs new the limbs. hang 0 to 1 lets the shoots fall in strands to the lower edge.',
+  place:
+    'puts a copy of a branch with everything on it at t along stem parent. to is the direction, turn rolls it about itself in degrees, size scales it, flip mirrors it.',
+  card: 'puts a branch card at t along stem parent. the length of to is its size. make its picture with treegen_card first.',
+  leaves:
+    'amount 0 to 2 for one branch, or for the entire drawing. size 0.3 to 3 and a hex colour change the leaves of a branch.',
   spray: 'count small shoots of a length, between from and to on one stem. bare leaves out the leaves.',
   erase:
     'removes sprayed shoots. cut removes a branch with everything on it. clear removes the drawing.',
@@ -137,8 +157,33 @@ const actions = {
     if (shape === 'picture' && !picture) throw Error('Add a reference picture first.')
     return fillCrown(sketch, { ...step, shape, girth, ...(shape === 'picture' && { picture }) })
   },
-  leaves(sketch, { branch, amount = 1 }) {
+  place(sketch, { branch, parent = 0, t, to, turn = 0, size = 1, flip = false }) {
+    one(sketch, branch)
+    if (parent) one(sketch, parent)
+    range(size, pieceLimits.size, 'size')
+    if (!Array.isArray(to) || !Math.hypot(...to)) throw Error('Give a direction in to')
+    return placePiece(sketch, takePiece(sketch, branch), { parent, t }, { to, turn, size, flip })
+  },
+  card(sketch, { parent = 0, t, to, card = 1, turn = 0 }) {
+    if (parent) one(sketch, parent)
+    if (!Array.isArray(to)) throw Error('Give a direction in to')
+    return placeCard(sketch, { parent, t }, { to, card, turn })
+  },
+  leaves(sketch, { branch, amount = 1, size, colour }) {
     if (branch) one(sketch, branch)
+    if (size !== undefined || colour !== undefined) {
+      const look = {
+        ...(size !== undefined && { leafSize: size }),
+        ...(colour !== undefined && { leafColour: colour }),
+      }
+      return {
+        ...sketch,
+        ...(sketch.trunk && !branch && { trunk: { ...sketch.trunk, ...look } }),
+        branches: sketch.branches.map((b) =>
+          branch == null || b.id === branch ? { ...b, ...look } : b,
+        ),
+      }
+    }
     const next = {
       ...sketch,
       branches: sketch.branches.map((b) =>

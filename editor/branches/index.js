@@ -37,10 +37,22 @@ import { crownOutline, pullCrown } from './crown.js'
 import { axisNames, hold, openAxes, slide, toggleLock, typeDistance, typedMove } from './constrain.js'
 import { drawingOverlay } from './ink.js'
 import { longLens, referenceImages } from './reference.js'
+import { lookPanel } from './look.js'
+import { bakeBranch } from './bake.js'
+import { cardRoom, cardSlot, freshPick, pieceEntry, pieceLines, piecesPanel } from './pieces.js'
+import { placeCard, placePiece, takePiece } from '../../src/branch-pieces.js'
+import { limits } from '../../src/rules.js'
+import { silhouettes } from './silhouette.js'
 
 const { clamp } = T.MathUtils
 const V = T.Vector3
 const empty = () => ({ branches: [] })
+const correct = (own, goal, seen) => {
+  const [a, b, c] = [own, goal, seen].map((hex) => new T.Color(hex))
+  for (const k of ['r', 'g', 'b'])
+    a[k] = clamp(a[k] * clamp((b[k] + 0.004) / (c[k] + 0.004), 0.2, 5), 0, 1)
+  return '#' + a.getHexString()
+}
 const trunkBrush = { width: 1, taper: 0.025, shoots: 0, foliage: 0, reach: 1 }
 const point = (canvas, e) => {
   const rect = canvas.getBoundingClientRect()
@@ -59,6 +71,9 @@ export function branchEditor({
   invalidate,
   notify,
   referenceChanged,
+  renderer,
+  snapshot,
+  restyle,
 }) {
   const space = pencilSpace(camera, canvas)
   const ink = drawingOverlay(canvas)
@@ -73,6 +88,8 @@ export function branchEditor({
     preset = 'leafy',
     brush = presets.leafy,
     autoCrown = false,
+    // Where a new stroke starts when several stems overlap.
+    host = 'near',
     symmetry = { mode: 'off', count: 3, angle: 360 },
     can = { kind: 'leaves', size: 0.07, length: 0.05, amount: 3 },
     stencil = {
@@ -83,6 +100,7 @@ export function branchEditor({
       lean: 0,
       layers: 6,
       branches: 60,
+      hang: 0,
       foliage: 1,
       seed: 1,
     },
@@ -98,6 +116,11 @@ export function branchEditor({
     viewDirty = true,
     projected = false
   const firstBrush = () => (autoCrown ? { ...trunkBrush, shoots: 12, foliage: 1 } : trunkBrush)
+  // Leaves of the next stroke that differ from the rest of the tree.
+  const leafLook = () => {
+    const { leafSize, leafColour } = brush
+    return { ...(leafSize && { leafSize }), ...(leafColour && { leafColour }) }
+  }
   const strokeOf = (key) =>
     key == null ? null : key === 0 ? sketch.trunk : sketch.branches.find((b) => b.id === key)
   const selected = () => strokeOf(id)
@@ -134,6 +157,130 @@ export function branchEditor({
   const girth = ({ radius, height }) => (0.85 * radius) / height
   const allowed = (tree) => !!tree?.children[0].geometry.branchLayout && tree.recipe.habit !== 'uprooted'
   const busy = () => !$('busy').hidden
+  // The saved piece in the hand, and how the next copy of it differs.
+  let stamp,
+    chance = { turn: 0, size: 1 }
+  const roll = () => (chance = { turn: 50 * (Math.random() - 0.5), size: 0.85 + 0.3 * Math.random() })
+  function pose(to, turn = 0) {
+    const vary = stamp.vary ? chance : { turn: 0, size: 1 }
+    return {
+      to: to.toArray ? to.toArray() : to,
+      turn: ((((stamp.entry.turn + stamp.turn + turn + vary.turn + 180) % 360) + 360) % 360) - 180,
+      size: clamp(stamp.size * vary.size, 0.1, 5),
+      flip: stamp.flip,
+    }
+  }
+  const outlined = (origin, how) =>
+    pieceLines(stamp.entry, how).map((line) =>
+      line.map((p) => space.project(new V(...p).multiplyScalar(height).add(origin))),
+    )
+  const family = (key) => {
+    const rest = new Set(withoutBranch(sketch, key).branches.map((b) => b.id))
+    return new Set(sketch.branches.map((b) => b.id).filter((k) => !rest.has(k)))
+  }
+  function pickPiece(entry) {
+    drop()
+    if (blank || drag) return
+    stamp = !entry || stamp?.entry === entry ? undefined : { entry, ...freshPick() }
+    reference.stop()
+    shape = spray = false
+    hover = null
+    roll()
+    sync()
+  }
+  const pieces = piecesPanel({
+    notify,
+    changed: () => sync(),
+    picked: () => stamp?.entry,
+    pick: pickPiece,
+    set(value) {
+      if (stamp) Object.assign(stamp, value)
+      sync()
+    },
+    save(kind) {
+      drop()
+      const axis = id && axes.handles.get(id)
+      if (!axis || busy() || drag) return
+      const { species } = model().recipe
+      const name = species + ' ' + (pieces.count() + 1)
+      try {
+        const size = clamp(model().recipe.resolution / 2 || 512, 256, 512)
+        const pictures = bakeBranch(renderer, camera, model(), axes.limbs, family(id), axis, size)
+        const entry = pieceEntry(kind, name, species, pictures, {
+          size: pictures.span / height,
+          turn: kind === 'card' ? pictures.turn : 0,
+          ...(kind === 'branch' && { piece: takePiece(sketch, id) }),
+        })
+        pieces.add(entry)
+        invalidate()
+        pickPiece(entry)
+        notify(kind === 'card' ? 'Card saved' : 'Branch saved')
+      } catch (e) {
+        notify(e.message)
+      }
+    },
+    closeUp() {
+      drop()
+      if (!id || busy() || !axes.handles.has(id)) return
+      const box = new T.Box3(),
+        own = family(id)
+      for (const limb of axes.limbs)
+        if (own.has(limb.owner)) for (const p of limb.line) box.expandByPoint(p)
+      const ball = box.getBoundingSphere(new T.Sphere())
+      const away =
+        (ball.radius * 1.25) /
+        Math.sin(T.MathUtils.degToRad(camera.fov * 0.5)) /
+        Math.min(1, camera.aspect)
+      const from = camera.getWorldDirection(new V()).negate()
+      controls.target.copy(ball.center)
+      camera.position.copy(ball.center).addScaledVector(from, away)
+      controls.update()
+      viewDirty = true
+      invalidate()
+      paint()
+    },
+    everywhere() {
+      if (stamp?.entry.kind !== 'card' || busy()) return
+      try {
+        const { patch } = cardSlot(model().recipe, stamp.entry)
+        edit({ ...patch, branchCards: 'crossed' })
+      } catch (e) {
+        notify(e.message)
+      }
+    },
+  })
+  // Puts the piece on a stem, and on every place the symmetry repeats.
+  function stampOn({ axis, t }, origin, how) {
+    const { entry } = stamp
+    const tip = new V(...how.to).multiplyScalar(height).add(origin)
+    const spots = [
+      { host: axis, to: how.to },
+      ...repeats({ axis, t }, origin, [tip]).map(({ host, apply }) => ({ host, to: apply(how.to) })),
+    ]
+    try {
+      let next = sketch,
+        slot
+      if (entry.kind === 'card') slot = cardSlot(model().recipe, entry)
+      for (const { host, to } of spots) {
+        const socket = { parent: host.owner, path: host.path, t: round(t) }
+        if (!slot) next = placePiece(next, entry.piece, socket, { ...how, to })
+        else {
+          const long = (entry.size * how.size) / (Math.hypot(...to) || 1)
+          next = placeCard(next, socket, {
+            to: to.map((v) => v * long),
+            card: slot.card,
+            turn: how.turn,
+          })
+        }
+      }
+      roll()
+      if (slot && Object.keys(slot.patch).length) restyle({ ...slot.patch, branchSketch: next })
+      else save(next, null)
+    } catch (e) {
+      notify(e.message)
+      sync()
+    }
+  }
   const lens = longLens(camera, controls)
   const reference = referenceImages({
     camera,
@@ -146,13 +293,54 @@ export function branchEditor({
     changed: referenceChanged,
     hint: () => sync(),
     height: () => height ?? 1,
+    silhouette: (() => {
+      let render
+      return (...rest) => (render ??= silhouettes(renderer))(model(), ...rest)
+    })(),
+    snapshot,
+    // The picture has light and shade in it. So has the tree, so compare the
+    // two on screen and correct the colours of the tree by the difference.
+    match(goal, seen) {
+      const { recipe } = model(),
+        patch = {}
+      for (const key of ['bark', 'leaf', 'tips'])
+        if (goal[key] && seen[key]) patch[key] = correct(recipe[key], goal[key], seen[key])
+      const zones = Object.fromEntries(
+        ['foot', 'patch']
+          .filter((key) => goal[key] && seen.bark)
+          .map((key) => [key, correct(recipe.bark, goal[key], seen.bark)]),
+      )
+      if (zones.foot || zones.patch) patch.barkColours = { ...recipe.barkColours, ...zones }
+      if (Object.keys(patch).length) return edit(patch)
+    },
     redraw() {
       viewDirty = true
       paint()
       invalidate()
     },
   })
+  // Changes to the whole tree wait for each other.
+  const edit = (patch) => {
+    drop()
+    if (blank || drag || busy()) return sync()
+    return restyle(typeof patch === 'function' ? patch(model().recipe) : patch)
+  }
+  const look = lookPanel({
+    limits: (key) => limits[key],
+    edit,
+    stroke(key, value) {
+      if (!selected() || spray) {
+        brush = { ...brush, [key]: value }
+        return sync()
+      }
+      const { [key]: _, ...rest } = selected()
+      change(value === undefined ? rest : { ...rest, [key]: value })
+    },
+  })
   const panel = branchPanel({
+    tab(name) {
+      if (spray && name !== 'leaves') sprayMode()
+    },
     ground,
     done,
     mode,
@@ -171,7 +359,7 @@ export function branchEditor({
     },
     wood: toggleWood,
     preset(name) {
-      brush = { ...presets[name] }
+      brush = { ...presets[name], ...leafLook() }
       preset = name
       select(null)
     },
@@ -219,6 +407,10 @@ export function branchEditor({
     unlink() {
       drop()
       if (id && !busy()) save(unlink(sketch, id), id)
+    },
+    host(name) {
+      host = name
+      sync()
     },
     symmetry(value) {
       drop()
@@ -382,6 +574,7 @@ export function branchEditor({
       moving: reference.moving,
       point: selected()?.knots && gripped(),
       symmetry,
+      host,
       autoCrown,
       links: id ? linked(sketch, id).length : 0,
       spray,
@@ -389,6 +582,14 @@ export function branchEditor({
       stencil,
       pictures: reference.ready,
     })
+    const own = !spray && selected()
+    look({
+      recipe: model().recipe,
+      look: own || brush,
+      name: own ? (id ? 'Branch ' + id : 'Trunk') : spray ? 'Spray brush' : 'Next stroke',
+    })
+    pieces.sync({ branch: id, room: cardRoom(model().recipe), stamp })
+    if (stamp) $('pencilHint').textContent = 'Click wood to place · drag to aim · scroll to turn'
     if (drag?.grab)
       $('pencilHint').innerHTML =
         '<span id="pencilMove" translate="no"></span> <span id="pencilSocket"></span> <small>Enter or click to confirm · Esc to cancel</small>'
@@ -406,6 +607,7 @@ export function branchEditor({
     reference.stop()
     if (blank || drag) return
     if (on && !sketch.trunk && !sketch.branches.length) return
+    stamp = undefined
     shape = on
     spray = false
     hover = null
@@ -418,6 +620,8 @@ export function branchEditor({
     if (blank || drag) return
     spray = !spray
     shape = false
+    stamp = undefined
+    if (spray) panel.open('leaves')
     hover = null
     sync()
   }
@@ -467,6 +671,7 @@ export function branchEditor({
             t: round(hit.t),
             to: vector.map(round),
             ...(can.kind === 'twigs' && { bare: true }),
+            ...leafLook(),
           },
           ends: [base, new V(...vector).multiplyScalar(height).add(base)].map((p) => space.project(p)),
         })
@@ -494,6 +699,7 @@ export function branchEditor({
     drop()
     if (blank || drag) return
     id = key
+    panel.open('branches')
     mode(key != null)
   }
   function ground() {
@@ -509,6 +715,7 @@ export function branchEditor({
         flat: lens.on,
       }
       blank = true
+      stamp = undefined
       shape = spray = wood = false
       id = null
       reference.stop()
@@ -548,7 +755,8 @@ export function branchEditor({
     }
     let ghost,
       twins = []
-    if (drag && drag.kind !== 'spray') {
+    if (drag?.kind === 'stamp') twins = drag.how ? outlined(drag.origin, drag.how) : []
+    else if (drag && drag.kind !== 'spray') {
       const path = drag.edited
         ? drag.edited.points.map((q) => new V(...q).multiplyScalar(height).add(drag.origin))
         : expanded()
@@ -649,6 +857,7 @@ export function branchEditor({
     viewDirty = true
     ink.resize()
     reference.sync()
+    reference.compare()
     sync()
   }
   async function start(fromGround = false) {
@@ -669,6 +878,7 @@ export function branchEditor({
     id = null
     ink.show(true)
     panel.show(true)
+    pieces.load()
     refresh(model())
     reference.show(true)
     if (fromGround) ground()
@@ -680,6 +890,7 @@ export function branchEditor({
     lens.set(false)
     reference.show(false)
     active = blank = shape = spray = wood = false
+    stamp = undefined
     axes = hover = null
     sketch = empty()
     canvas.classList.remove('pencilOrbit', 'pencilShape')
@@ -765,7 +976,9 @@ export function branchEditor({
     const candidates = shape
       ? [...axes.handles.values()].filter((a) => a.owner || sketch.trunk)
       : axes.limbs
-    const hit = space.pick(candidates, pt, touch ? 24 : shape ? 15 : 12, shape)
+    const reach = touch ? 24 : shape ? 15 : 12
+    const trunk = !shape && host === 'trunk' && axes.handles.get(0)
+    const hit = (trunk && space.pick([trunk], pt, reach)) || space.pick(candidates, pt, reach, shape)
     const knots = shape && hit && strokeOf(hit.axis.owner)?.knots
     if (knots) {
       const { i, u } = closest(
@@ -920,7 +1133,7 @@ export function branchEditor({
     if (!blank && !hit) return // Empty space remains available for OrbitControls.
     e.stopImmediatePropagation()
     e.preventDefault()
-    if (!blank && !shape && sketch.branches.length >= branchLimit) {
+    if (!blank && !shape && !stamp && sketch.branches.length >= branchLimit) {
       notify('This tree already has ' + branchLimit + ' drawn branches. Cut one to add another.')
       return
     }
@@ -945,12 +1158,26 @@ export function branchEditor({
       id = hit.axis.owner
       if (hit.graft && selected().knots?.[0].lock) hit.graft = false
     }
-    take(blank ? 'trunk' : hit.crown ? 'crown' : hit.graft ? 'graft' : shape ? 'shape' : 'add', hit, {
-      pointer: e.pointerId,
-      pt,
-      start: space.unproject(pt, base),
-      origin: shape ? hit.axis.line[0] : base,
-    })
+    take(
+      stamp
+        ? 'stamp'
+        : blank
+          ? 'trunk'
+          : hit.crown
+            ? 'crown'
+            : hit.graft
+              ? 'graft'
+              : shape
+                ? 'shape'
+                : 'add',
+      hit,
+      {
+        pointer: e.pointerId,
+        pt,
+        start: space.unproject(pt, base),
+        origin: shape ? hit.axis.line[0] : base,
+      },
+    )
     if (hit?.graft) $('pencilHint').textContent = 'Drop the white handle on another stem'
   }
   function expanded() {
@@ -1026,6 +1253,13 @@ export function branchEditor({
       paint()
       return
     }
+    if (d.kind === 'stamp') {
+      const aim =
+        d.travel < 6 ? sprout(d).at(-1).sub(d.origin) : space.unproject(pt, d.origin).sub(d.origin)
+      d.how = pose(aim.divideScalar(height), d.turned)
+      paint()
+      return
+    }
     const world = space.unproject(pt, d.hit?.base ?? d.origin)
     if (!d.samples.length || d.samples.at(-1).distanceTo(world) > height * 0.002) {
       if (d.kind === 'trunk') world.y = Math.max(height * 0.001, world.y)
@@ -1045,8 +1279,13 @@ export function branchEditor({
       if (hover && !shape) {
         const origin = hover.base
         const path = sprout({ pt, origin, hit: hover, depth: 0 })
-        hover.preview = [origin, ...path].map((p) => space.project(p))
-        hover.twins = repeated(repeats(hover, origin, path), origin, path)
+        if (stamp) {
+          const tip = path.at(-1).sub(origin).divideScalar(height)
+          ;[hover.preview, ...hover.twins] = outlined(origin, pose(tip))
+        } else {
+          hover.preview = [origin, ...path].map((p) => space.project(p))
+          hover.twins = repeated(repeats(hover, origin, path), origin, path)
+        }
       }
       canvas.classList.toggle('pencilOrbit', !hover && !spray)
       canvas.classList.toggle('pencilShape', !!hover && shape)
@@ -1110,6 +1349,10 @@ export function branchEditor({
         save({ ...sketch, sprays: sprays.length ? sprays : undefined }, id)
       else sync()
       return
+    }
+    if (d.kind === 'stamp') {
+      release()
+      return stampOn(d.hit, d.origin, d.how)
     }
     const path = d.kind === 'add' && d.travel < 6 ? sprout(d) : expanded()
     release()
@@ -1193,6 +1436,10 @@ export function branchEditor({
       e.preventDefault()
       e.stopImmediatePropagation()
       if (['graft', 'crown', 'spray'].includes(drag.kind)) return
+      if (drag.kind === 'stamp') {
+        drag.turned = (drag.turned ?? 0) + Math.sign(e.deltaY) * 10
+        return update(drag.current ?? drag.pt)
+      }
       drag.depth = clamp(drag.depth + Math.sign(e.deltaY) * 0.035, -1.2, 1.2)
       update(drag.current ?? drag.pt)
       if (drag.grab) return
@@ -1234,6 +1481,7 @@ export function branchEditor({
       } else if (!active) return
       else if (key === 'escape') {
         if (drag) cancel()
+        else if (stamp) pickPiece(null)
         else if (reference.moving) reference.stop()
         else if (blank) ground()
         else done()
@@ -1269,7 +1517,31 @@ export function branchEditor({
     },
     allowed,
     girth,
+    // The picture of a branch with its place among the cards of the tree.
+    card(branch, view) {
+      const axis = axes?.handles.get(branch)
+      if (!active || !branch || !axis) throw Error(`No branch ${branch}`)
+      const { recipe } = model()
+      const lens = view ? new T.PerspectiveCamera() : camera
+      if (view) {
+        const [x, y, z] = { front: [0, 0, 1], side: [1, 0, 0], top: [0, 1, 0.001] }[view]
+        lens.position.set(x, y, z)
+        lens.lookAt(0, 0, 0)
+      }
+      const size = clamp(recipe.resolution / 2 || 512, 256, 512)
+      const pictures = bakeBranch(renderer, lens, model(), axes.limbs, family(branch), axis, size)
+      const entry = pieceEntry('card', recipe.species, recipe.species, pictures, {
+        size: pictures.span / height,
+        turn: pictures.turn,
+      })
+      invalidate()
+      return { ...cardSlot(recipe, entry), size: entry.size, turn: entry.turn }
+    },
+    layers: (value) => reference.layers(value),
+    recolour: () => reference.recolour(),
     outlines: () => reference.outlines(),
+    scores: () => reference.scores(),
+    colours: () => reference.colours(),
     setPictures: (files) => reference.set(files),
     set reference(value) {
       reference.value = value

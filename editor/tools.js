@@ -1,3 +1,5 @@
+import { barkColourLimits } from '../src/bark-colours.js'
+import { cordLimits } from '../src/cords.js'
 import { shaderTools } from './shader/tools.js'
 import { compareStudy, studyReference } from '../src/studies/index.js'
 import { svg } from './icons.js'
@@ -127,6 +129,25 @@ const editable = {
     },
     additionalProperties: false,
   },
+  barkColours: {
+    type: 'object',
+    description:
+      'Bark that changes along the wood. foot colours the base of the trunk up to footHeight, a share of the height. patch colours an amount of patches. Set enabled to false to clear.',
+    properties: {
+      enabled: { type: 'boolean' },
+      foot: color,
+      patch: color,
+      ...fields(barkColourLimits, ([lo, hi]) => number(lo, hi)),
+    },
+    additionalProperties: false,
+  },
+  cords: {
+    type: 'object',
+    description:
+      'Thick cords in old wood, with hollows between them. depth is how far they stand out, twist how often they wind around over the height of the tree, count how many there are. Set enabled to false to clear.',
+    properties: { enabled: { type: 'boolean' }, ...fields(cordLimits, ([lo, hi]) => number(lo, hi)) },
+    additionalProperties: false,
+  },
   deadStubs: {
     type: 'object',
     description: 'Broken branches on a generated trunk. Set amount to 0 to remove them.',
@@ -143,6 +164,8 @@ function controls({ model }) {
           ? model.habit !== 'uprooted' && !!rootType(model.species)
           : key === 'deadStubs'
             ? supportsDeadStubs(model)
+            : key === 'barkColours' || key === 'cords'
+              ? Object.hasOwn(model, 'youngBark')
             : Object.hasOwn(model, key) || key === 'variant',
       ),
     ),
@@ -181,6 +204,7 @@ export function studioTools({
   sketch,
   draw,
   reference,
+  card,
 }) {
   return createToolRegistry([
     ...shaderTools(getShader, setShader),
@@ -288,8 +312,28 @@ export function studioTools({
         front: { type: 'string', maxLength: 24000000, pattern: '^data:image/(png|jpeg|webp);base64,' },
         side: { type: 'string', maxLength: 24000000, pattern: '^data:image/(png|jpeg|webp);base64,' },
         remove: { type: 'boolean', description: 'Take the current pictures away first.' },
+        layers: {
+          ...choice(['off', 'both', 'wood', 'leaves']),
+          description: 'Split the pictures by colour: wood behind the model, leaves in front of it.',
+        },
+        colours: {
+          type: 'boolean',
+          description: 'Give the bark, its foot and patches, the leaves and the new growth the colours of the picture.',
+        },
+        compare: {
+          type: 'boolean',
+          description: 'Return how well the tree covers each picture, from 0 to 1, for all of it, its wood and its leaves.',
+        },
       },
       run: reference,
+    },
+    {
+      name: 'treegen_card',
+      description:
+        'Take a transparent picture of one drawn branch with its leaves and keep it as a branch card of this tree. Returns the card number, its size as a share of the tree height, and the turn that shows its face. Place it with treegen_draw, step card.',
+      properties: { branch: number(1, 1000000, 'integer'), view: choice(['front', 'side', 'top']) },
+      required: ['branch'],
+      run: card,
     },
     {
       name: 'treegen_growth',

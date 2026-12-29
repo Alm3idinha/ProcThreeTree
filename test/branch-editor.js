@@ -33,7 +33,10 @@ try {
     p.waitForFunction(() => document.getElementById('busy').hidden && !document.body.inert)
   const call = (name, args = {}) =>
     p.evaluate(([name, arg]) => window.treeGenStudio.call('treegen_' + name, arg), [name, args])
-  const click = (selector) => p.locator(selector).click()
+  const click = async (selector) => {
+    await reveal(selector)
+    await p.locator(selector).click()
+  }
   const out = 'dist/test/branches'
   mkdirSync(out, { recursive: true })
   const download = async (id) => {
@@ -53,12 +56,18 @@ try {
     await p.keyboard.press(key)
     await wait()
   }
+  // Opens the tab of a control first, as a person would.
+  const reveal = (selector) =>
+    p.evaluate((selector) => {
+      const name = document.querySelector(selector)?.closest('.pencilSection[data-tab]')?.dataset.tab
+      if (name) document.querySelector(`#pencilTabs [data-tab=${name}][aria-selected=false]`)?.click()
+    }, selector)
   const button = async (selector) => {
     await click(selector)
     await wait()
   }
   const shot = async (name) => p.screenshot({ path: out + '/' + name + '.png' })
-  const area = async () => p.locator('#viewport canvas:not(#branchInk)').boundingBox()
+  const area = async () => p.locator('#viewport canvas[data-engine]').boundingBox()
   const spot = async ([x, y]) => {
     const rect = await area()
     return [rect.x + x * rect.width, rect.y + y * rect.height]
@@ -398,7 +407,7 @@ try {
   await p
     .locator('#referenceFile')
     .setInputFiles({ name: 'bar.png', mimeType: 'image/png', buffer: picture })
-  const image = p.locator('#referenceLayer img')
+  const image = p.locator('.referencePicture')
   await image.first().waitFor()
   await p.waitForTimeout(500)
   const bar = await image.first().boundingBox()
@@ -430,7 +439,7 @@ try {
   await button('#editDrawing')
   assert.equal(await image.count(), 1)
   await button('#pencilDone')
-  assert.ok(!(await p.locator('#referenceLayer').isVisible()))
+  assert.ok(!(await p.locator('.referenceLayer').first().isVisible()))
 
   await p.setViewportSize({ width: 390, height: 844 })
   await p.goto(base + '&view=draw&ground')

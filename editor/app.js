@@ -1567,6 +1567,7 @@ function cardControls(leaves) {
   if (recipe.branchCards && !bareShoots(recipe)) {
     choice(leaves, 'Branch cards', recipe.branchCards, [
       ['off', 'Off'],
+      ...(recipe.branchSketch?.sprays?.some((row) => row.card) || recipe.branchCards === 'placed' ? [['placed', 'Placed by hand']] : []),
       ['single', 'Single'],
       ...(Object.hasOwn(recipe, 'cardSplits') ? [['crossed', 'Crossed']] : []),
     ], (mode) => {
@@ -1575,7 +1576,7 @@ function cardControls(leaves) {
       inspector()
       rebuild()
     })
-    if (recipe.branchCards === 'off') return
+    if (recipe.branchCards === 'off' || recipe.branchCards === 'placed') return
     if (hasBoughs(recipe.species))
       choice(leaves, 'Each card holds', recipe.cardSpan ?? 'shoot', [['shoot', 'One shoot'], ['branch', 'A whole branch']], (span) => {
         record()
@@ -2621,6 +2622,12 @@ pencil = branchEditor({
     invalidate()
   },
   referenceChanged: () => projects.remember(),
+  renderer,
+  snapshot() {
+    renderSpecimen()
+    return renderer.domElement
+  },
+  restyle: (patch) => changeRecipe({ ...recipe, ...patch }),
   commit(branchSketch) {
     const next = rules({ ...recipe, branchSketch })
     record()
@@ -3185,6 +3192,14 @@ connectStudio({
           throw RangeError('Choose an upright tree or shrub for the root site')
         patch.rootSite = enabled ? { ...recipe.rootSite, ...config } : false
       }
+      if (patch.barkColours) {
+        const { enabled = true, ...zones } = patch.barkColours
+        patch.barkColours = enabled ? { ...recipe.barkColours, ...zones } : false
+      }
+      if (patch.cords) {
+        const { enabled = true, ...cords } = patch.cords
+        patch.cords = enabled ? { ...recipe.cords, ...cords } : false
+      }
       if (patch.deadStubs && !supportsDeadStubs(recipe))
         throw RangeError('Select a generated tree with woody branches for dead stubs')
       const next = rules({ ...recipe, ...patch })
@@ -3192,6 +3207,8 @@ connectStudio({
       for (const key of Object.keys(patch))
         if (
           key !== 'growth' &&
+          key !== 'barkColours' &&
+          key !== 'cords' &&
           key !== 'epiphytes' &&
           key !== 'deadStubs' &&
           key !== 'rootSite' &&
@@ -3225,7 +3242,7 @@ connectStudio({
       triangles: tree.stats.triangles,
     }
   },
-  reference: async ({ remove, ...pictures }) => {
+  reference: async ({ remove, layers, compare, colours, ...pictures }) => {
     if (remove) pencil.reference = undefined
     const files = {}
     for (const [side, url] of Object.entries(pictures)) {
@@ -3234,7 +3251,25 @@ connectStudio({
       files[side] = new Blob([bytes], { type: head.slice(5, head.indexOf(';')) })
     }
     await pencil.setPictures(files)
-    return { pictures: Object.keys(pencil.reference ?? {}).filter((key) => key === 'front' || key === 'side') }
+    const shown = Object.keys(pencil.reference ?? {}).filter((key) => key === 'front' || key === 'side')
+    if (!shown.length && (layers || compare || colours)) throw Error('Add a reference picture first.')
+    if (layers || compare || colours) await pencil.start()
+    if (layers) pencil.layers(layers)
+    if (colours) await pencil.recolour()
+    return {
+      pictures: shown,
+      ...(colours && { bark: recipe.bark, barkColours: recipe.barkColours, leaf: recipe.leaf, tips: recipe.tips }),
+      ...(compare && { match: await pencil.scores() }),
+    }
+  },
+  card: async ({ branch, view = 'side' }, opts) => {
+    await pencil.start()
+    let made
+    await modelAction(opts, async () => {
+      made = pencil.card(branch, view)
+      if (Object.keys(made.patch).length) await changeRecipe({ ...recipe, ...made.patch })
+    })
+    return { card: made.card, size: made.size, turn: made.turn }
   },
   project: () => {
     if (grassEditor.state()) return { ground: grassEditor.state().settings }
