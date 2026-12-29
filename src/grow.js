@@ -812,7 +812,11 @@ function growBase(recipe) {
           c.g *= 1 + (young.g - 1) * age * share
           c.b *= 1 + (young.b - 1) * age * share
         }
-        paintBark?.(c, ring)
+        if (paintBark) {
+          // Patches run along each limb and wind with its cords.
+          const turn = a + (cord ? (p.cords.twist * 2 * PI * distance) / h : 0)
+          paintBark(c, ring, [cos(turn) * rad + 7.3 * phase, distance + 3.1 * phase, sin(turn) * rad])
+        }
         if (split > 0.04) c.setRGB(1.64, 1.24, 0.56).multiplyScalar(split > 0.76 ? 0.096 : 1)
         if (ivory) c.setRGB(8.6, 9.1, 9).multiplyScalar(0.56 + 0.44 * t)
         if (p.habit === 'charred')

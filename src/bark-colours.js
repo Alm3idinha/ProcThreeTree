@@ -6,12 +6,13 @@ export const barkColourLimits = {
   footHeight: [0.02, 1],
   patches: [0, 1],
   patchSize: [0.2, 3],
+  patchLength: [1, 8],
 }
 const colours = ['foot', 'patch']
 export function barkColours(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input))
     throw TypeError('Invalid bark colours')
-  const settings = { footHeight: 0.18, patches: 0.35, patchSize: 1 }
+  const settings = { footHeight: 0.18, patches: 0.35, patchSize: 1, patchLength: 2.4 }
   for (const [key, v] of Object.entries(input)) {
     if (v === undefined || (v === null && colours.includes(key))) continue
     if (Object.hasOwn(barkColourLimits, key) && Number.isFinite(v)) {
@@ -28,7 +29,8 @@ const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
-// Returns a function that shifts a vertex colour from the base bark colour.
+// Returns a function that shifts a vertex colour from the base bark colour. It
+// takes the place in the tree, and the same place seen along its own limb.
 export function barkPainter(settings, base, seed, height) {
   const linear = (hex) =>
     [1, 3, 5].map((i) => {
@@ -42,18 +44,18 @@ export function barkPainter(settings, base, seed, height) {
   if (!foot && !patch) return
   const cloud = noiseSource(seed + 71)
   const top = settings.footHeight * height
-  // Shedding bark leaves patches that are taller than wide.
+  // Shedding bark leaves patches that are longer than wide.
   const wide = 3.1 / (settings.patchSize * Math.max(0.35, height / 14)),
     size = 64
   const field = (x, y, z) =>
     cloud.noise(
       (x * wide + 0.5 * z * wide) / size,
-      (y * wide * 0.42 + 0.61 * z * wide) / size,
+      ((y * wide) / settings.patchLength + 0.61 * z * wide) / size,
       size,
       size,
     )
   const level = 0.74 - 0.48 * settings.patches
-  return (colour, { x, y, z }) => {
+  return (colour, { x, y, z }, limb = [x, y, z]) => {
     const mix = (to, t) => {
       colour.r *= 1 + (to[0] - 1) * t
       colour.g *= 1 + (to[1] - 1) * t
@@ -65,6 +67,6 @@ export function barkPainter(settings, base, seed, height) {
       low = 1 - smooth(top * 0.55 * edge, top * 1.1 * edge, y)
       mix(foot, low)
     }
-    if (patch) mix(patch, (1 - low) * smooth(level - 0.045, level + 0.045, field(x, y, z)))
+    if (patch) mix(patch, (1 - low) * smooth(level - 0.045, level + 0.045, field(...limb)))
   }
 }

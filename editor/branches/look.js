@@ -172,6 +172,10 @@ export function lookPanel({ limits, edit, stroke }) {
     colour(patch, zone('patch', 'Colour', { clear: without('patch') })),
     slider(patch, zone('patches', 'Amount', { limits: barkColourLimits.patches })),
     slider(patch, zone('patchSize', 'Size', { limits: barkColourLimits.patchSize, text: times })),
+    slider(
+      patch,
+      zone('patchLength', 'Length', { limits: barkColourLimits.patchLength, step: 0.1, text: times }),
+    ),
   ]
   return (values) => {
     $('leafOneName').textContent = values.name
@@ -179,7 +183,7 @@ export function lookPanel({ limits, edit, stroke }) {
     $('bark-footHeight').parentElement.hidden = !values.recipe.barkColours?.foot
     for (const key of ['twist', 'count'])
       $('cords-' + key).parentElement.hidden = !values.recipe.cords?.depth
-    for (const key of ['patches', 'patchSize'])
+    for (const key of ['patches', 'patchSize', 'patchLength'])
       $('bark-' + key).parentElement.hidden = !values.recipe.barkColours?.patch
   }
 }
