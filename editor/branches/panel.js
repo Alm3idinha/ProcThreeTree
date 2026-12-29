@@ -53,8 +53,14 @@ export function branchPanel(actions) {
     Vary: actions.vary,
     Crown: actions.crown,
     Whorl: actions.whorl,
+    Points: actions.points,
+    AddPoint: actions.addPoint,
+    LockPoint: actions.lock,
+    RemovePoint: actions.removePoint,
   }
   for (const [id, run] of Object.entries(buttons)) $('pencil' + id).onclick = run
+  const kinds = [...$('pencilKinds').children]
+  for (const b of kinds) b.onclick = () => actions.kind(b.dataset.kind)
   const list = $('pencilList')
   list.onclick = (e) => {
     const row = e.target.closest('[data-branch]')
@@ -70,7 +76,7 @@ export function branchPanel(actions) {
     $('pencilUndo').disabled = !blank && $('undo').disabled
     $('pencilRedo').disabled = blank || $('redo').disabled
   }
-  function sync({ blank, wood, shape, brush, preset, sketch, id, species, height, moving }) {
+  function sync({ blank, wood, shape, brush, preset, sketch, id, species, height, moving, point }) {
     const drawn = !!sketch.trunk,
       selected = id == null ? null : id === 0 ? sketch.trunk : sketch.branches.find((b) => b.id === id)
     $('pencilSpecies').textContent =
@@ -82,16 +88,20 @@ export function branchPanel(actions) {
       : svg('Sprout') + ' Start from ground'
     $('pencilGuide').textContent = blank
       ? 'Drag up to draw the trunk. Your first stroke replaces the tree as one undoable edit.'
-      : shape
-        ? 'Drag the curve to bend it or pull its tip. Move a branch by dragging its white base onto another stem. Scroll while dragging to change depth.'
-        : 'Click wood to sprout a branch or drag to draw. Drag empty space to orbit. Scroll during a stroke to change depth.'
+      : shape && point
+        ? 'Drag a point to move it alone, or drag the curve between two points. Double-click the curve to add a point. Scroll while dragging to change depth.'
+        : shape
+          ? 'Drag the curve to bend it or pull its tip. Move a branch by dragging its white base onto another stem. Scroll while dragging to change depth.'
+          : 'Click wood to sprout a branch or drag to draw. Drag empty space to orbit. Scroll during a stroke to change depth.'
     $('pencilKeys').hidden = blank || !shape
     $('pencilHint').textContent = moving
       ? 'Drag the picture · scroll to resize'
       : blank
         ? 'Drag up from the ground to draw a trunk'
         : shape
-          ? 'Pull a bend or tip · scroll for depth'
+          ? point
+            ? 'Drag a point, a handle or the curve · scroll for depth'
+            : 'Pull a bend or tip · scroll for depth'
           : wood
             ? 'Wood only · X to show foliage'
             : 'Click to sprout · drag to draw'
@@ -118,6 +128,23 @@ export function branchPanel(actions) {
       : selected?.shoots
         ? svg('GitBranch') + ' Remove crown'
         : svg('TreeDeciduous') + ' Grow crown'
+    $('pencilPoints').hidden = !selected
+    $('pencilPoints').setAttribute('aria-pressed', !!point)
+    $('pencilPoint').hidden = !point
+    if (point) {
+      const { k } = point,
+        last = selected.knots.length - 1,
+        { kind = 'auto', lock = false } = selected.knots[k]
+      $('pencilPointName').textContent = !k ? 'Base' : k === last ? 'Tip' : `Point ${k}`
+      $('pencilPointCount').textContent = `${last + 1} points`
+      for (const b of kinds) {
+        b.setAttribute('aria-pressed', b.dataset.kind === kind)
+        b.disabled = lock
+      }
+      $('pencilLockPoint').setAttribute('aria-pressed', lock)
+      $('pencilLockPoint').innerHTML = svg(lock ? 'Lock' : 'LockOpen') + (lock ? ' Locked' : ' Lock')
+      $('pencilRemovePoint').disabled = !k || k === last || lock
+    }
     $('pencilActions').hidden = !selected || (!id && !selected.shoots)
     $('pencilVary').disabled = !selected?.shoots
     for (const update of ranges) update(selected ?? brush)
@@ -164,5 +191,5 @@ export function branchPanel(actions) {
     list.innerHTML = rows.join('')
     history(blank)
   }
-  return { show, history, sync }
+  return { show, history, sync, act: (name) => actions[name]() }
 }

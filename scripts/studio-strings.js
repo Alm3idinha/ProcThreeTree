@@ -189,8 +189,6 @@ for (const s of [
   'Delete to remove',
   '{0} chunks · {1} m per side. Resampling affects all joined chunks.',
   '{0} chunk · {1} m per side. Resampling affects all joined chunks.',
-  '. Root depth is unspecified.',
-  'Node parameters such as {steps: 4}.',
   '{0} active operations · {1} px foliage / {2} px bark',
   'Original model · {0} px foliage / {1} px bark',
   'Right-drag to look',

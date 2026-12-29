@@ -48,6 +48,32 @@ The white base always stays on wood. With an axis or a typed distance, it goes t
 
 To look straight along an axis, click its end on the axes in the top right corner. Click it again to see the opposite side. Narrow windows hide the axes.
 
+## Edit single points
+
+In **Shape**, a pull bends the whole neighbourhood. To move one point and leave the others in place, use control points.
+
+1. Choose **Shape**, click a drawn branch and choose **Edit points**, or press **P**. Studio places 3 to 8 points along the stroke.
+2. Drag a point. The other points stay where they are, and the curve between them adapts. **G** moves the ringed point along an axis or by an exact distance.
+3. Drag the curve between two points to bend that part. Both points stay.
+4. Double-click the curve to add a point, or choose **Add point**. A branch can have up to 12 points. **Delete** removes the selected one.
+
+| Control | Result |
+| --- | --- |
+| **Automatic** | The curve runs smoothly through the point and picks the direction itself. |
+| **Smooth** | Two handles set the direction and the strength of the bend. They stay on one line. |
+| **Corner** | Each handle turns on its own, for a kink or a sharp fork. |
+| **Lock** or **L** | Keep the point and its handles in place. Locked points are grey. |
+
+Dragging a handle of an automatic point makes it smooth. Scroll while you drag to change the depth. The base stays on its stem. Drag it to move the whole branch.
+
+Points and locks are saved with the project. Choose **Edit points** again to return to free bending. The shape stays, the points go.
+
+In a recipe, a stroke can have `knots` in place of `points`: `{ p: [x, y, z], kind, in, out, lock }`. The first `p` is `[0, 0, 0]`, the attachment. Coordinates are shares of the tree's height, and `in` and `out` are relative to `p`.
+
+## Vines on walls and ceilings
+
+This tool draws branches on wood. For vines on a wall, a ledge or another model, open the Scene Designer and use [Hanging plants](../scenes/hanging-plants.md). You paint where they grow, or let one climb from a click.
+
 ## Edit a fork
 
 | Control | Result |

@@ -234,6 +234,64 @@ try {
   assert.equal(await p.locator('#pencilMove').count(), 0)
   await p.locator('#search').fill('')
   await p.locator('#search').blur()
+  // Control points move one at a time. Branch 1 was drawn in the plane of the screen.
+  await button('[data-branch="1"]')
+  await press('p')
+  const first = async () => (await sketch()).branches[0]
+  const fitted = await first()
+  const [foot1, tip1] = [
+    [0.5, 0.56],
+    [0.265, 0.42],
+  ]
+  const end1 = drawn.branches[0].points.at(-1)
+  const onScreen = (q) => foot1.map((v, i) => v + ((tip1[i] - v) * q[i]) / end1[i])
+  const places = (b) => b.knots.map((k) => k.p)
+  assert.ok(fitted.knots.length >= 3)
+  assert.deepEqual(fitted.points.at(-1), end1)
+  await shot('points')
+  await stroke(tip1, [0.22, 0.34])
+  assert.ok((await first()).points.at(-1)[1] > end1[1] + 0.03)
+  assert.deepEqual(places(await first()).slice(0, -1), places(fitted).slice(0, -1), 'Only the tip moves')
+  await press('Control+z')
+  const middle = onScreen(fitted.knots[1].p)
+  await stroke(middle, [middle[0], middle[1] - 0.06])
+  const lifted = await first()
+  assert.ok(lifted.knots[1].p[1] > fitted.knots[1].p[1] + 0.03, 'The point did not move')
+  assert.deepEqual(places(lifted).toSpliced(1, 1), places(fitted).toSpliced(1, 1))
+  await press('Control+z')
+  // A locked point stays under the mouse and under Delete.
+  await p.mouse.click(...(await spot(middle)))
+  assert.equal(await p.locator('#pencilPointName').innerText(), 'Point 1')
+  await press('l')
+  const locked = await first()
+  assert.equal(locked.knots[1].lock, true)
+  await stroke(middle, [middle[0], middle[1] - 0.06])
+  await press('Delete')
+  assert.deepEqual(await first(), locked)
+  await button('#pencilLockPoint')
+  // A corner has two loose handles, and G moves the point by an exact distance.
+  await button('[data-kind="free"]')
+  await shot('corner')
+  await type('g', 'y', '1')
+  await press('Enter')
+  const corner = await first()
+  assert.equal(corner.knots[1].kind, 'free')
+  assert.ok(Math.abs(corner.knots[1].p[1] - fitted.knots[1].p[1] - 1 / metres) < 1e-4)
+  await press('Control+z')
+  // A double press on the curve adds a point. Delete takes it away again.
+  const count = fitted.knots.length
+  const between = onScreen(fitted.points.at(-2))
+  await p.mouse.dblclick(...(await spot(between)))
+  await wait()
+  assert.equal((await first()).knots.length, count + 1)
+  await press('Delete')
+  assert.equal((await first()).knots.length, count)
+  assert.equal((await sketch()).branches.length, drawn.branches.length)
+  await button('#pencilPoints')
+  assert.equal((await first()).knots, undefined)
+  for (let i = 0; i < 12 && JSON.stringify(await sketch()) !== JSON.stringify(drawn); i++)
+    await press('Control+z')
+  assert.deepEqual(await sketch(), drawn)
   await press('b')
   // A cancelled pointer gesture must not record or leave OrbitControls locked.
   await move([0.5, 0.7])
@@ -274,6 +332,10 @@ try {
   assert.ok((await sketch()).trunk.shoots > 0)
   await shot('shape')
   await press('x')
+  await button('[data-branch="1"]')
+  await button('#pencilPoints')
+  await button('#pencilLockPoint')
+  assert.equal((await sketch()).branches[0].knots.at(-1).lock, true)
   const json = await download('save')
   const saved = JSON.parse(json)
   assert.deepEqual(saved.branchSketch, await sketch())
@@ -384,7 +446,9 @@ try {
   await p.locator('#pencilFields').waitFor()
   await shot('mobile-inspector')
   assert.deepEqual(errors, [])
-  console.log('Branch drawing, connections, edits, axis moves, view gizmo, project reload, GLB, OBJ and mobile layout passed.')
+  console.log(
+    'Branch drawing, connections, edits, control points, axis moves, view gizmo, project reload, GLB, OBJ and mobile layout passed.',
+  )
 } finally {
   await browser.close()
 }

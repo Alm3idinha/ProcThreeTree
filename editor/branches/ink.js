@@ -33,14 +33,38 @@ export function drawingOverlay(canvas) {
     c.strokeStyle = stroke
     c.stroke()
   }
-  function mark(points, active = true, root = false, middle = along(points, 0.5)) {
+  function mark(points, active = true, root = false, middle = along(points, 0.5), net) {
     line(points, active ? 4.6 : 3, active ? '#f6fff6d9' : '#ffffff91')
     line(points, active ? 2.2 : 1.5, active ? teal : '#317669ad')
-    if (active) {
+    if (net) knots(net, root)
+    else if (active) {
       if (!root) dot(points[0], 6, white, teal)
       dot(middle, 5, gold, white)
       dot(points.at(-1), 6, teal)
     }
+  }
+  // Round points run smoothly, square ones can hold a corner, grey ones are locked.
+  function knots({ dots, hands, k }, root) {
+    for (const hand of hands) {
+      line([dots[k], hand], 3.4, '#fbfffcb0')
+      line([dots[k], hand], 1.5, teal)
+    }
+    dots.forEach((p, i) => {
+      const [fill, edge] = p.lock
+        ? ['#52605b', white]
+        : !i
+          ? [root ? teal : white, root ? white : teal]
+          : [i === dots.length - 1 ? teal : gold, white]
+      if (p.kind !== 'free') return dot(p, i && i < dots.length - 1 ? 5 : 6, fill, edge)
+      c.beginPath()
+      c.rect(p.x - 5, p.y - 5, 10, 10)
+      c.fillStyle = fill
+      c.fill()
+      c.lineWidth = 2
+      c.strokeStyle = edge
+      c.stroke()
+    })
+    for (const hand of hands) dot(hand, 4, white, teal)
   }
   function tip(p) {
     dot(p, 9, '#00785fc0')
@@ -96,7 +120,7 @@ export function drawingOverlay(canvas) {
     c.strokeStyle = teal
     c.stroke()
   }
-  function paint({ blank, origin, shape, axes, id, hover, ghost, brush, drawn, grip, guides }) {
+  function paint({ blank, origin, shape, axes, id, hover, ghost, brush, drawn, grip, guides, net }) {
     c.clearRect(0, 0, ink.width, ink.height)
     if (blank && !ghost) {
       const { x, y } = origin
@@ -134,8 +158,8 @@ export function drawingOverlay(canvas) {
       const active = axes.handles.get(id)
       // The gold handle sits on the held point, unless that is an end.
       const middle = grip?.inner ? grip : undefined
-      if (ghost) mark(ghost, true, id === 0, middle)
-      else if (active) mark(active.screen, true, id === 0, middle)
+      if (ghost) mark(ghost, true, id === 0, middle, net)
+      else if (active) mark(active.screen, true, id === 0, middle, net)
       if (grip) ring(grip)
     } else if (ghost) {
       preview(ghost, brush)

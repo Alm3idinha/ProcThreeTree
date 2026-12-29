@@ -1,5 +1,6 @@
 import { Vector3 as V, Vector2, Plane, Line3, Raycaster, MathUtils, CatmullRomCurve3 } from 'three'
 import { branchHierarchy, pointLimit, branchLimit } from '../../src/branch-sketch.js'
+import { turnKnots } from '../../src/branch-curve.js'
 
 const clamp = MathUtils.clamp
 export const round = (x) => Math.round(x * 1e5) / 1e5
@@ -123,7 +124,8 @@ export function pencilSpace(camera, canvas) {
         radius = axis.radii[i]
         t = (i - 1 + u) / (axis.line.length - 1)
       }
-      const rank = axis === parent ? Math.max(0, distance - 2 * radius) - 1e-9 : Math.max(0, distance - radius)
+      const rank =
+        axis === parent ? Math.max(0, distance - 2 * radius) - 1e-9 : Math.max(0, distance - radius)
       if (rank >= score) continue
       score = rank
       hit = { axis, t, base: along(axis.line, t) }
@@ -222,12 +224,14 @@ export function whorl(sketch, id, axis) {
   let newId = nextId(sketch)
   for (const sign of [-1, 1]) {
     const remap = new Map()
+    const turned = (v) => xyz(new V(...v).applyAxisAngle(axis, (sign * 2 * Math.PI) / 3))
     for (const b of family) {
       const copy = {
         ...b,
         id: newId++,
         parent: remap.get(b.parent) ?? b.parent,
-        points: b.points.map((v) => xyz(new V(...v).applyAxisAngle(axis, (sign * 2 * Math.PI) / 3))),
+        points: b.points.map(turned),
+        ...(b.knots && { knots: turnKnots(b.knots, turned) }),
       }
       remap.set(b.id, copy.id)
       branches.push(copy)

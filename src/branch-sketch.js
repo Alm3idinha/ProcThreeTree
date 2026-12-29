@@ -1,3 +1,5 @@
+import { curvePoints, knotKinds, knotLimit } from './branch-curve.js'
+
 // A pencil stroke is a small set of 3D offsets in units of specimen height.
 // Its implicit first point is the attachment. Never persist screen positions,
 // generated vertex indices or a second copy of the tree.
@@ -13,16 +15,38 @@ function number(value, min, max, field, whole = false) {
   )
   return value
 }
+const vector = (value, field) => {
+  check(Array.isArray(value) && value.length === 3, field)
+  return value.map((x) => number(x, -4, 4, field))
+}
+// Knots are what people edit in Shape mode. The points always follow from them.
+function spline(value) {
+  check(Array.isArray(value) && value.length > 1 && value.length <= knotLimit, 'knot count')
+  return value.map((row, i) => {
+    check(row && typeof row === 'object', 'knot')
+    const { kind = 'auto', lock } = row
+    check(knotKinds.includes(kind), 'knot kind')
+    const knot = { p: vector(row.p, 'knot') }
+    check(i || !knot.p.some(Boolean), 'the first knot is the attachment')
+    if (kind !== 'auto') {
+      knot.kind = kind
+      if (i) knot.in = vector(row.in, 'handle')
+      if (i < value.length - 1) knot.out = vector(row.out, 'handle')
+    }
+    if (lock) knot.lock = true
+    return knot
+  })
+}
 function stroke(value, trunk) {
   check(value && typeof value === 'object', 'stroke')
-  const { points } = value
+  const knots = value.knots && spline(value.knots)
+  const points = knots ? curvePoints(knots, pointLimit) : value.points
   check(Array.isArray(points) && points.length > 0 && points.length <= pointLimit, 'point count')
   let previous = [0, 0, 0],
     length = 0
   const clean = []
   for (const point of points) {
-    check(Array.isArray(point) && point.length === 3, 'point')
-    const xyz = point.map((x) => number(x, -4, 4, 'coordinate'))
+    const xyz = vector(point, 'coordinate')
     const d = Math.hypot(...xyz.map((x, k) => x - previous[k]))
     if (d < 0.00001) continue
     length += d
@@ -33,6 +57,7 @@ function stroke(value, trunk) {
   if (trunk) check(clean.some((v) => v[1] > 0.025) && clean[0][1] > 0, 'draw the trunk upwards')
   return {
     points: clean,
+    ...(knots && { knots }),
     width: number(value.width ?? 1, 0.2, 3, 'width'),
     taper: number(value.taper ?? 0.06, 0.01, 0.8, 'taper'),
     shoots: number(value.shoots ?? (trunk ? 0 : 6), 0, 16, 'shoots', true),

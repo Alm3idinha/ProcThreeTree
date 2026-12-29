@@ -763,6 +763,20 @@
               <strong id="pencilSelected">Brush settings</strong>
               <button id="pencilDeselect">@Plus New stroke</button>
             </div>
+            <button id="pencilPoints" title="Edit the control points of this branch (P)" aria-pressed="false">@Spline Edit points</button>
+            <div id="pencilPoint" hidden>
+              <div class="pencilHeading"><strong id="pencilPointName"></strong><span id="pencilPointCount"></span></div>
+              <div id="pencilKinds" role="group" aria-label="Curve at this point">
+                <button data-kind="auto" title="The curve sets the handles">Automatic</button>
+                <button data-kind="smooth" title="Both handles stay on one line">Smooth</button>
+                <button data-kind="free" title="Each handle turns on its own">Corner</button>
+              </div>
+              <div id="pencilPointActions">
+                <button id="pencilAddPoint" title="Add a point next to this one">@Plus Add point</button>
+                <button id="pencilLockPoint" title="Keep this point in place (L)" aria-pressed="false">@LockOpen Lock</button>
+                <button id="pencilRemovePoint" title="Remove this point (Delete)" aria-label="Remove point">@Trash2</button>
+              </div>
+            </div>
             <div id="pencilFields"></div>
             <button id="pencilCrown">@TreeDeciduous Grow crown</button>
             <div id="pencilActions">
