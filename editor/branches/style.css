@@ -140,6 +140,7 @@ body.drawing #viewport canvas.pencilShape {
 #pencilPresets [aria-pressed='true'],
 #pencilPoints[aria-pressed='true'],
 #pencilKinds [aria-pressed='true'],
+#pencilHosts [aria-pressed='true'],
 #pencilModes [aria-pressed='true'],
 #sprayKinds [aria-pressed='true'],
 #stencilShapes [aria-pressed='true'],
@@ -261,6 +262,7 @@ body.drawing #viewport canvas.pencilShape {
   width: 14px;
 }
 #pencilPresets,
+#pencilHosts,
 #pencilModes,
 #sprayKinds,
 #pencilKinds,
@@ -271,6 +273,7 @@ body.drawing #viewport canvas.pencilShape {
   grid-template-columns: repeat(3, 1fr);
 }
 #pencilPresets button,
+#pencilHosts button,
 #pencilModes button,
 #sprayKinds button,
 #stencilShapes button,
@@ -313,6 +316,7 @@ body.drawing #viewport canvas.pencilShape {
 }
 #pencilPoints[aria-pressed='true'],
 #pencilKinds [aria-pressed='true'],
+#pencilHosts [aria-pressed='true'],
 #pencilModes [aria-pressed='true'],
 #sprayKinds [aria-pressed='true'],
 #stencilShapes [aria-pressed='true'],

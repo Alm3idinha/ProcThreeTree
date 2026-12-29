@@ -95,14 +95,26 @@ export function findSubject(pixels) {
   const top = rows.findIndex((n) => n > 1),
     bottom = rows.findLastIndex((n) => n > 1)
   if (top < 0 || bottom - top < height * 0.2) return
+  // Low limbs, grass and shadows touch the ground too. Only over the trunk does
+  // the picture stay solid on the way up.
+  const band = Math.max(top, bottom - Math.ceil(height * 0.02)),
+    most = Math.ceil((bottom - top) * 0.2)
+  const rise = Array.from({ length: width }, (_, x) => {
+    let y = bottom
+    while (y >= band && !solid(x, y)) y--
+    if (y < band) return 0
+    const start = y
+    while (y > top && start - y < most && solid(x, y)) y--
+    return start - y
+  })
+  const tall = Math.max(...rise) * 0.8
   let sum = 0,
     count = 0
-  for (let y = Math.max(top, bottom - Math.ceil(height * 0.02)); y <= bottom; y++)
-    for (let x = 0; x < width; x++)
-      if (solid(x, y)) {
-        sum += x + 0.5
-        count++
-      }
+  rise.forEach((n, x) => {
+    if (n < tall) return
+    sum += x + 0.5
+    count++
+  })
   return {
     height: (bottom - top + 1) / height,
     foot: 1 - (bottom + 1) / height,
@@ -179,7 +191,7 @@ export async function readPicture(file) {
       quality = Math.max(0.6, quality - 0.06)
     } while (image.length > sizeLimit)
     const aspect = width / height
-    const k = Math.min(1, 240 / Math.max(width, height))
+    const k = Math.min(1, 480 / Math.max(width, height))
     const small = canvasOf(source, width * k, height * k)
     const found = findSubject(small.getContext('2d').getImageData(0, 0, small.width, small.height))
     const size = found ? clamp(1 / found.height, 0.2, 5) : 1

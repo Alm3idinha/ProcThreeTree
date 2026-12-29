@@ -218,19 +218,30 @@ function pictureSpace({ front, side, depth, stem }) {
     if (!grid?.data.includes(2)) return
     const { cols, rows, cell, x, y, data } = grid
     const r = Math.max(1, Math.round(0.017 / cell)),
-      full = new Uint8Array(cols * rows)
+      cells = (2 * r + 1) ** 2,
+      counts = new Uint16Array(cols * rows),
+      leafy = []
     for (let row = r; row < rows - r; row++)
       for (let col = r; col < cols - r; col++) {
         let count = 0
         for (let v = -r; v <= r; v++)
           for (let u = -r; u <= r; u++) count += data[(row + v) * cols + col + u] === 2
-        full[row * cols + col] = count > (2 * r + 1) ** 2 * share
+        const i = row * cols + col
+        counts[i] = count
+        if (data[i] === 2) leafy.push(count)
       }
-    return (u, v) => {
+    // An airy crown such as a birch has sky between its leaves everywhere.
+    const usual = leafy.sort((a, b) => a - b)[leafy.length >> 1] ?? cells,
+      least = Math.min(cells * share, usual * 0.55),
+      full = counts.map((n) => +(n > least))
+    const test = (u, v) => {
       const col = Math.floor((u - x) / cell),
         row = Math.floor((v - y) / cell)
       return col >= 0 && col < cols && row >= 0 && row < rows && full[row * cols + col] === 1
     }
+    // Between its leaves the outline of an airy crown is all gaps. The clumps are its outline.
+    if (least < cells * share) test.runs = (v) => runs({ cols, rows, cell, x, y, data: full }, v, 0)
+    return test
   }
   const [ahead, aside] = [clumps(front, 0.3), clumps(side, 0.16)]
   return {
@@ -245,10 +256,11 @@ function pictureSpace({ front, side, depth, stem }) {
       if (y < low || y > top) return false
       if (ahead) {
         if (!ahead(x, y) || (aside && !aside(-z, y))) return false
-        const run = l.all.find((r) => Math.abs(x - r.mid) < r.half)
+        const run = (ahead.runs?.(y) ?? l.all).find((r) => Math.abs(x - r.mid) < r.half)
         if (!run) return false
         const across = Math.abs((x - run.mid) / run.half) ** 3
-        const deep = l.side.length ? l.side : [{ mid: -neck[2], half: Math.max(run.half, 0.08) }]
+        const sides = aside?.runs?.(y) ?? l.side
+        const deep = sides.length ? sides : [{ mid: -neck[2], half: Math.max(run.half, 0.08) }]
         return deep.some((r) => across + Math.abs((-z - r.mid) / (r.half * depth)) ** 3 < 1)
       }
       const run = l.wide.find((r) => Math.abs(x - r.mid) < r.half - margin)
@@ -419,6 +431,15 @@ function strokesOf(nodes) {
     strokes.push({ line, parent, weight: weight[first] })
   }
   return strokes
+}
+
+// About how many leafy twigs the side shoots of a branch have, as growSketch
+// makes them.
+function twigCount({ points, shoots, reach, hang }) {
+  if (hang) return shoots
+  const length = points.reduce((sum, p, i) => sum + gap(p, i ? points[i - 1] : [0, 0, 0]), 0),
+    shoot = 0.27 * reach * length
+  return shoots * (1 + clamp(Math.round(37 * shoot), 1, 5) * (1 + clamp(Math.floor(29 * shoot), 0, 4)))
 }
 
 export function fillCrown(sketch, options = {}) {
@@ -646,6 +667,10 @@ export function fillCrown(sketch, options = {}) {
   })
   // Children come after their parents, so the last ones can always go.
   result.length = Math.min(result.length, branches)
+  // Wide crowns have long shoots with many twigs. Fewer of them do the same.
+  const twigs = result.reduce((sum, row) => sum + twigCount(row), 0)
+  if (twigs > 3800)
+    for (const row of result) row.shoots = Math.max(2, Math.round((row.shoots * 3800) / twigs))
   // Small shoots close the crown around the top of the trunk.
   const last = Math.max(...trunk.points.map((p) => p[1]))
   const from = clamp(1 - (near * 1.6) / last, 0.6, 0.94)

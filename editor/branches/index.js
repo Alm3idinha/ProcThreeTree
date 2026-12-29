@@ -88,6 +88,8 @@ export function branchEditor({
     preset = 'leafy',
     brush = presets.leafy,
     autoCrown = false,
+    // Where a new stroke starts when several stems overlap.
+    host = 'near',
     symmetry = { mode: 'off', count: 3, angle: 360 },
     can = { kind: 'leaves', size: 0.07, length: 0.05, amount: 3 },
     stencil = {
@@ -406,6 +408,10 @@ export function branchEditor({
       drop()
       if (id && !busy()) save(unlink(sketch, id), id)
     },
+    host(name) {
+      host = name
+      sync()
+    },
     symmetry(value) {
       drop()
       symmetry = { ...symmetry, ...value }
@@ -568,6 +574,7 @@ export function branchEditor({
       moving: reference.moving,
       point: selected()?.knots && gripped(),
       symmetry,
+      host,
       autoCrown,
       links: id ? linked(sketch, id).length : 0,
       spray,
@@ -969,7 +976,9 @@ export function branchEditor({
     const candidates = shape
       ? [...axes.handles.values()].filter((a) => a.owner || sketch.trunk)
       : axes.limbs
-    const hit = space.pick(candidates, pt, touch ? 24 : shape ? 15 : 12, shape)
+    const reach = touch ? 24 : shape ? 15 : 12
+    const trunk = !shape && host === 'trunk' && axes.handles.get(0)
+    const hit = (trunk && space.pick([trunk], pt, reach)) || space.pick(candidates, pt, reach, shape)
     const knots = shape && hit && strokeOf(hit.axis.owner)?.knots
     if (knots) {
       const { i, u } = closest(

@@ -140,6 +140,8 @@ export function branchPanel(actions) {
     RemovePoint: actions.removePoint,
   }
   for (const [id, run] of Object.entries(buttons)) $('pencil' + id).onclick = run
+  const hosts = [...$('pencilHosts').children]
+  for (const b of hosts) b.onclick = () => actions.host(b.dataset.host)
   const modes = [...$('pencilModes').children]
   for (const b of modes) b.onclick = () => actions.symmetry({ mode: b.dataset.mode })
   const spread = ['count', 'angle'].map((key) => {
@@ -202,6 +204,7 @@ export function branchPanel(actions) {
     moving,
     point,
     symmetry,
+    host,
     autoCrown,
     links,
     spray,
@@ -291,6 +294,8 @@ export function branchPanel(actions) {
     $('pencilAuto').hidden = !blank
     $('pencilAuto').setAttribute('aria-pressed', autoCrown)
     $('pencilSymmetry').hidden = blank
+    $('pencilStart').hidden = blank || spray || shape
+    for (const b of hosts) b.setAttribute('aria-pressed', b.dataset.host === host)
     for (const b of modes) b.setAttribute('aria-pressed', b.dataset.mode === symmetry.mode)
     $('pencilSpread').hidden = symmetry.mode !== 'fan'
     for (const show of spread) show(symmetry)
