@@ -4,6 +4,8 @@ Hanging strands with **Hang** in the **Crown** tab.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/weeping-willow.webp)
 
+[Watch the video on YouTube](https://youtu.be/1wFfFnjiZkY)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | Weeping Willow | 151 | 647,514 | 113,629 |

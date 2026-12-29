@@ -4,6 +4,8 @@ Thin branches with short hanging twigs and an open crown.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/silver-birch.webp)
 
+[Watch the video on YouTube](https://youtu.be/TQfhTv7a_ho)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | Silver Birch | 84 | 101,766 | 10,241 |

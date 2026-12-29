@@ -4,6 +4,8 @@ A trunk in two colours, separate leaf layers and dead stubs.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/scots-pine.webp)
 
+[Watch the video on YouTube](https://youtu.be/4W9e7aNHc7c)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | Scots Pine | 177 | 334,984 | 40,975 |

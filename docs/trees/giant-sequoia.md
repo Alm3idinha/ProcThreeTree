@@ -4,6 +4,8 @@ A thick trunk with upright cords, short limbs and a broken top.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/giant-sequoia.webp)
 
+[Watch the video on YouTube](https://youtu.be/yUWjL_CZyK0)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | Giant Sequoia | 174 | 415,992 | 49,616 |

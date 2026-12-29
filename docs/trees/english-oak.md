@@ -4,6 +4,8 @@ Thick limbs, cords on the trunk and dead branch ends above the leaves.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/english-oak.webp)
 
+[Watch the video on YouTube](https://youtu.be/s47Pk5bOxgg)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | English Oak | 179 | 904,686 | 96,975 |

@@ -4,6 +4,8 @@ Bare snags, wound cords and leaves on a few limbs only.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/bristlecone-pine.webp)
 
+[Watch the video on YouTube](https://youtu.be/aEM6fUAvwfA)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | Great Basin Bristlecone Pine | 102 | 238,454 | 25,383 |

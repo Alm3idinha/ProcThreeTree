@@ -4,6 +4,8 @@ A bare trunk with an umbrella crown.
 
 ![Reference picture on the left and the result from Studio on the right](../images/trees/italian-stone-pine.webp)
 
+[Watch the video on YouTube](https://youtu.be/iknAb3zQR9Q)
+
 | Species | Drawn and grown branches | Triangles | Leaves |
 | --- | ---: | ---: | ---: |
 | Italian Stone Pine | 166 | 447,552 | 66,867 |
