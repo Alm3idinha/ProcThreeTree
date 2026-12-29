@@ -75,7 +75,7 @@ export function workerRecipe({ paint, ...source }) {
 }
 function imageKey(part, { images, stemCount }) {
   if (!images || part === 'geometry') return ''
-  const sets = part === 'leaf' ? [images.leaf, images.card, stemCount && images.bark] : [!stemCount && images.bark]
+  const sets = part === 'leaf' ? [images.leaf, images.card, images.card2, images.card3, stemCount && images.bark] : [!stemCount && images.bark]
   return sets.some(Boolean) ? '|images:' + JSON.stringify(sets) : ''
 }
 
@@ -147,6 +147,7 @@ function sourceKey(part, recipe) {
     (recipe.epiphytes && part !== 'bark'
       ? '|mounts' + (part === 'geometry' ? JSON.stringify(recipe.epiphytes) : '')
       : '') +
+    (recipe.barkColours && part === 'geometry' ? '|bark' + JSON.stringify(recipe.barkColours) + recipe.bark : '') +
     (recipe.deadStubs && part === 'geometry' ? '|stubs' + JSON.stringify(recipe.deadStubs) : '') +
     (recipe.rootSite && part === 'geometry' ? '|site' + JSON.stringify(recipe.rootSite) : '')
   )

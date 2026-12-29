@@ -8,6 +8,8 @@ import { shaftRadius, shaftTint } from './plants/countries/new-zealand/forest-mo
 import { leafRecorder } from './leaf-transforms.js'
 import { coarse, customOrgan, organShape } from './designer.js'
 import { conditionShape, fracture, deposit, topple } from './conditions.js'
+import { pieceFrame } from './branch-pieces.js'
+import { barkPainter } from './bark-colours.js'
 import { growSketch, strokeCurve } from './branch-growth.js'
 import { attachPlants } from './attachments.js'
 import { pruneVolume, nearCut } from './pruning.js'
@@ -29,7 +31,7 @@ import { countryTrees } from './plants/countries/index.js'
 import { bendBlade, coastCrowns, coastShrubHabits } from './plants/countries/new-zealand/coast-models.js'
 import { evergreenPresets } from './plants/evergreens.js'
 import { broadleaves } from './plants/broadleaves.js'
-import { branchCardTiles, gumSprayScale, sprayWidth } from './plants/gum-spray.js'
+import { branchCardTiles, placedCardTiles, gumSprayScale, sprayWidth } from './plants/gum-spray.js'
 import { boughLength, bushBlade, shareStem, shootEdge, shrubBlade, wholeBranch } from './plants/shrub-shoot.js'
 import {
   australianCrowns,
@@ -47,7 +49,7 @@ import { seasonalRecipe } from './phenology.js'
 import { autumnLeaves } from './autumn.js'
 import { growFlowers } from './plants/flowers.js'
 import { growCards, emptyBark } from './plants/cards.js'
-import { cover, floweringShape, plantKind, shrubs, isCard, isPatchMesh, isTreeMesh, usesBranchCards } from './plants/catalog.js'
+import { cover, floweringShape, plantKind, shrubs, isCard, isPatchMesh, isTreeMesh, placesCards, usesBranchCards } from './plants/catalog.js'
 import { cane } from './plants/woody-shoots.js'
 import { woodyLeaves } from './plants/woody.js'
 import { shrubStem } from './plants/shrub.js'
@@ -319,6 +321,7 @@ function growBase(recipe) {
       : null
   const young = new T.Color(p.youngBark)
   const old = new T.Color(p.bark)
+  const paintBark = p.barkColours && barkPainter(p.barkColours, p.bark, p.seed, p.height)
   for (const c of ['r', 'g', 'b']) young[c] = Math.min(5, young[c] / Math.max(0.025, old[c]))
   const skin = []
   const grids = [],
@@ -802,6 +805,7 @@ function growBase(recipe) {
           c.g *= 1 + (young.g - 1) * age * share
           c.b *= 1 + (young.b - 1) * age * share
         }
+        paintBark?.(c, ring)
         if (split > 0.04) c.setRGB(1.64, 1.24, 0.56).multiplyScalar(split > 0.76 ? 0.096 : 1)
         if (ivory) c.setRGB(8.6, 9.1, 9).multiplyScalar(0.56 + 0.44 * t)
         if (p.habit === 'charred')
@@ -1444,7 +1448,8 @@ function growBase(recipe) {
   const blossoms = treeFlower(p)
   const extra = !blossoms && customOrgan(p)
   const organ = blossoms ? '' : organShape(p)
-  const cardTiles = usesBranchCards(p) && branchCardTiles(p, organ)
+  const placing = placesCards(p)
+  const cardTiles = placing ? placedCardTiles(p, profile, organ) : usesBranchCards(p) && branchCardTiles(p, organ)
   const cardRand = cards && random(p.seed + 31847)
   const fruit = !extra && (organ === 'apple' || organ === 'citrus')
   const plumes =
@@ -1697,6 +1702,8 @@ function growBase(recipe) {
       variant = Number(base.y / h + 0.7 * Math.hypot(base.x, base.z) / (h * p.spread) + 0.3 * (roll - 0.5) > profile.sunTile)
     if (p.legacyBranchCards) {
       if (cards && variant === 1) variant = 0
+    } else if (placing) {
+      if (cardTiles.includes(variant)) variant = variant < 2 || cardTiles.includes(2) ? 0 : 2
     } else if (cardTiles) variant = variant < 2 || cardTiles.includes(2) ? 0 : cardTiles.includes(3) ? 2 : variant
     const organTile = variant >= 2 && (blossoms || (organAtlas && p.organ === 'native'))
     if (turn && !blossom && !organTile) turn(base, roll, color, shade)
@@ -1885,6 +1892,23 @@ function growBase(recipe) {
         cardViews.push({ score, leaf: first, focus: [...center, size * 0.66, ...view] })
       }
     }
+  }
+  // One card where it was put: from its stem along `reach`, turned about it.
+  function placedCard(base, reach, { card, turn = 0, leafColour }) {
+    if (!cardTiles?.length || curvedFans || !p.density) return
+    const size = reach.length()
+    const [dir, side] = pieceFrame(reach.toArray(), turn).map((v) => new V(...v))
+    shootNormal.crossVectors(side, dir).normalize()
+    attachBlade(base)
+    placements.add(base, dir, side, size, size, 'card')
+    smoothNormal.copy(shootNormal).multiplyScalar(shootNormal.y < 0 ? -0.45 : 0.45).addScaledVector(up, 0.75)
+      .addScaledVector(dir, 0.2).normalize()
+    color.setScalar(1)
+    if (leafColour) {
+      const to = new T.Color(leafColour)
+      for (const c of ['r', 'g', 'b']) color[c] = min(4, to[c] / max(0.012, leafColor[c]))
+    }
+    bladeGrid(base, dir, side, size, 0.5, cardTiles[(card - 1) % cardTiles.length], true, false, 0)
   }
   // `reach` is the longest leaflet the strip stands for.
   function frondCard(line, { origin, tile, leaflets, ...shape }) {
@@ -3349,13 +3373,30 @@ function growBase(recipe) {
     growSketch(p, branchLayout, branches, sketchAxes, {
       limb,
       at,
+      card: placedCard,
       stream(id, variation) {
         const seed = p.seed ^ Math.imul(id + 13, 104729) ^ Math.imul(variation + 37, 2654435761)
         rng = random(seed)
         leafRand = random(seed + 893)
         return random(seed + 1123)
       },
-      leaves(line, multiplier, start) {
+      leaves(line, multiplier, start, { leafSize = 1, leafColour } = {}) {
+        if (leafSize === 1 && !leafColour) return this.shoot(line, multiplier, start)
+        // One branch can carry larger, smaller or differently coloured leaves.
+        const usual = p.leafSize,
+          first = foliage.count
+        p.leafSize *= leafSize
+        try {
+          this.shoot(line, multiplier, start, conifer ? leafSize : 1)
+        } finally {
+          p.leafSize = usual
+        }
+        if (!leafColour) return
+        const to = new T.Color(leafColour)
+        const shift = ['r', 'g', 'b'].map((c) => min(4, to[c] / max(0.012, leafColor[c])))
+        for (let i = first * 3; i < foliage.count * 3; i++) foliage.tint[i] *= shift[i % 3]
+      },
+      shoot(line, multiplier, start, extent = 1) {
         if (wood.count + foliage.count - originalVertices > 1250000)
           throw Error('Too many drawn shoots. Reduce side shoots or foliage on long branches.')
         if (curvedFans) {
@@ -3366,7 +3407,7 @@ function growBase(recipe) {
             .cross(Math.abs(dir.y) > 0.94 ? forward : up)
             .normalize()
           fanBlade(at(line, 1), dir, side, h * response.blade * 0.073 * multiplier, 1)
-        } else spray(line, line[Math.floor(line.length / 2)], 1.06, multiplier, start)
+        } else spray(line, line[Math.floor(line.length / 2)], 1.06, multiplier, start, false, extent)
       },
     })
     branchLayout.end = grids.length / 3

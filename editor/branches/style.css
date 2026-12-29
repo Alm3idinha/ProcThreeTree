@@ -15,15 +15,15 @@ body.drawing .top > :not(.mobile) {
   display: none;
 }
 #branchInk,
-#referenceLayer {
+.referenceLayer {
   pointer-events: none;
 }
-#referenceLayer {
+.referenceLayer {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-#referenceLayer img {
+.referencePicture {
   position: absolute;
   left: 0;
   top: 0;
@@ -334,6 +334,8 @@ body.drawing #viewport canvas.pencilShape {
 #pencilFields label,
 #pencilSpread label,
 #sprayFields label,
+#pieceFields label,
+.lookFields label,
 #stencilFields label,
 #referenceControls label {
   display: grid;
@@ -351,6 +353,8 @@ body.drawing #viewport canvas.pencilShape {
 #pencilFields input,
 #pencilSpread input,
 #sprayFields input,
+#pieceFields input,
+.lookFields input[type='range'],
 #stencilFields input,
 #referenceControls input {
   width: 100%;
@@ -360,6 +364,8 @@ body.drawing #viewport canvas.pencilShape {
 #pencilFields output,
 #pencilSpread output,
 #sprayFields output,
+#pieceFields output,
+.lookFields output,
 #stencilFields output,
 #referenceControls output {
   text-align: right;
@@ -532,5 +538,188 @@ body.drawing #busy {
 #branchEditor #pencilUnspray {
   min-height: 25px;
   padding: 2px 6px;
+  color: var(--accent);
+}
+
+#pencilTabs {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  padding: 6px 8px;
+  background: var(--base);
+  border-bottom: 1px solid var(--line);
+}
+#branchEditor #pencilTabs button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 2px 5px;
+  font-size: 10.5px;
+  border: 0;
+  background: none;
+}
+#branchEditor #pencilTabs [aria-selected='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.offTab {
+  display: none;
+}
+#pencilReference .referenceRow:has(#referenceSplit),
+#referenceShow,
+#compareParts {
+  grid-template-columns: repeat(3, 1fr);
+}
+#branchEditor #compareParts button {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+#compareParts strong {
+  font-size: 15px;
+}
+#compareKey {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+#compareKey span {
+  margin-right: 8px;
+}
+#compareKey i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+#compareKey .missing {
+  background: #eb5a1e;
+}
+#compareKey .extra {
+  background: #1e6ef5;
+}
+#compareKey .same {
+  background: #28be5a;
+}
+
+#branchEditor #pencilTabs button {
+  white-space: nowrap;
+  overflow: hidden;
+}
+#branchEditor #pencilTabs button svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+#branchEditor .lookFields .lookColour {
+  grid-template-columns: 1fr auto auto auto;
+}
+.lookFields .unset output {
+  color: var(--muted);
+}
+.lookColour input {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+}
+#branchEditor .lookColour button {
+  min-height: 24px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+}
+#referenceControls .referenceTools + .referenceRow {
+  margin-top: 8px;
+}
+
+.pieceRow {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+#branchEditor .pieceRow > *,
+#branchEditor #pieceEverywhere {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+#branchEditor #pieceEverywhere {
+  width: 100%;
+  margin-top: 8px;
+}
+#branchEditor .pieceRow [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+}
+#branchEditor .pieceRow #pieceDelete {
+  flex: 0 1 auto;
+}
+#pieceName {
+  padding: 0 9px;
+  background: var(--base);
+  color: var(--ink);
+}
+#pieceList {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+#branchEditor #pieceList button {
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#branchEditor #pieceList [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+#pieceList img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+#pieceList span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pieceList small {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: var(--muted);
+}
+
+#branchEditor .pieceRow:has(#pieceSave) > button {
+  flex-direction: column;
+  gap: 4px;
+  min-height: 54px;
+  padding: 6px 2px;
+  font-size: 11.5px;
+}
+
+#branchEditor #compareParts button {
+  min-height: 48px;
+}
+#branchEditor #referenceCompare[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--soft);
   color: var(--accent);
 }

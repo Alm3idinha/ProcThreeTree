@@ -714,7 +714,15 @@
       <aside id="inspector">
         <h2 class="panelBar">@GripVertical Inspector</h2>
         <section id="branchEditor" aria-label="Draw branches" hidden>
-          <div class="pencilSection">
+          <nav id="pencilTabs" role="tablist" aria-label="Draw branches">
+            <button role="tab" data-tab="picture">@ImagePlus Picture</button>
+            <button role="tab" data-tab="branches">@GitBranch Branches</button>
+            <button role="tab" data-tab="crown">@TreeDeciduous Crown</button>
+            <button role="tab" data-tab="leaves">@Leaf Leaves</button>
+            <button role="tab" data-tab="bark">@Fingerprint Bark</button>
+            <button role="tab" data-tab="pieces">@Copy Pieces</button>
+          </nav>
+          <div class="pencilSection" id="pencilIntro">
             <h1>Draw branches</h1>
             <div id="pencilSpecies"></div>
             <button id="pencilNew">@Sprout Start from ground</button>
@@ -722,7 +730,7 @@
             <p id="pencilGuide"></p>
             <p id="pencilKeys" hidden>Press G to move the ringed point, then X, Y or Z to follow one axis. Add Shift to leave that axis out. Type a distance in metres if you like.</p>
           </div>
-          <div class="pencilSection" id="pencilReference">
+          <div class="pencilSection" id="pencilReference" data-tab="picture">
             <div class="pencilHeading">
               <strong>Reference image</strong>
               <button id="referenceAdd">@ImagePlus Add image</button>
@@ -742,6 +750,15 @@
               <div class="referenceRow" role="group" aria-label="Reference image">
                 <button id="referenceBehind">Behind tree</button>
                 <button id="referenceAbove">In front</button>
+                <button id="referenceSplit" title="Wood behind the tree and leaves in front of it">By colour</button>
+              </div>
+              <div id="referenceLayers" hidden>
+                <div class="referenceRow" id="referenceShow" role="group" aria-label="Picture layers">
+                  <button data-layer="both">Both layers</button>
+                  <button data-layer="wood">Wood</button>
+                  <button data-layer="leaves">Leaves</button>
+                </div>
+                <label title="Move the line between wood and leaves">Leaf colours<input id="referenceBias" type="range" min="-1" max="1" step="0.05" aria-label="Leaf colours" /><output></output></label>
               </div>
               <label>Opacity<input id="referenceOpacity" type="range" min="0.05" max="1" step="0.05" aria-label="Image opacity" /><output></output></label>
               <label>Height<input id="referenceSize" type="range" min="0.2" max="5" step="0.01" aria-label="Image height" /><output></output></label>
@@ -750,9 +767,21 @@
                 <button id="referenceFlip" title="Mirror picture" aria-label="Mirror picture">@FlipVertical2</button>
                 <button id="referenceRemove" title="Remove picture" aria-label="Remove picture">@Trash2</button>
               </div>
+              <div class="referenceRow">
+                <button id="referenceCompare" title="Show where the tree differs from the picture" aria-pressed="false">@Blend Heat map</button>
+                <button id="referenceColours" title="Give the bark and the leaves the colours of the picture">@Pipette Match colours</button>
+              </div>
+              <div id="compareResult" hidden>
+                <div id="compareParts" class="referenceRow" role="group" aria-label="Match with the picture">
+                  <button data-part="all">Outline <strong></strong></button>
+                  <button data-part="wood">Wood <strong></strong></button>
+                  <button data-part="leaves">Leaves <strong></strong></button>
+                </div>
+                <p id="compareKey"><i class="missing"></i><span>Missing</span><i class="extra"></i><span>Too much</span><i class="same"></i><span>Match</span></p>
+              </div>
             </div>
           </div>
-          <div class="pencilSection" id="stencilPanel">
+          <div class="pencilSection" id="stencilPanel" data-tab="crown">
             <div class="pencilHeading"><strong>Crown shape</strong><button id="pencilRegrow" title="Grow another crown in this shape">@Shuffle Vary</button></div>
             <div id="stencilShapes" role="group" aria-label="Crown shape"></div>
             <div id="stencilControls" hidden>
@@ -763,7 +792,7 @@
               </div>
             </div>
           </div>
-          <div class="pencilSection" id="sprayPanel" hidden>
+          <div class="pencilSection" id="sprayPanel" data-tab="leaves" hidden>
             <div class="pencilHeading"><strong>Spray brush</strong><button id="pencilUnspray">@Trash2 Remove all</button></div>
             <div id="sprayKinds" role="group" aria-label="Spray brush">
               <button data-spray="leaves">Leaves</button>
@@ -772,7 +801,57 @@
             </div>
             <div id="sprayFields"></div>
           </div>
-          <div class="pencilSection" id="pencilBrush">
+          <div class="pencilSection" id="leafOne" data-tab="leaves">
+            <div class="pencilHeading"><strong id="leafOneName"></strong></div>
+            <div id="leafOneFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" id="leafAll" data-tab="leaves">
+            <div class="pencilHeading"><strong>All leaves</strong></div>
+            <div id="leafFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="bark">
+            <div class="pencilHeading"><strong>Bark</strong></div>
+            <div id="barkFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="bark">
+            <div class="pencilHeading"><strong>Foot of the trunk</strong></div>
+            <div id="barkFootFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="bark">
+            <div class="pencilHeading"><strong>Patches</strong></div>
+            <div id="barkPatchFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="pieces">
+            <div class="pencilHeading"><strong id="pieceFrom"></strong></div>
+            <p id="pieceHelp">Pick a branch with Shape first. Then save it here with everything that grows on it.</p>
+            <div class="pieceRow">
+              <button id="pieceSave">@GitBranch Save branch</button>
+              <button id="pieceCard" title="Take a picture of this branch from where you look now, and use it as a flat card">@Layers2 Make card</button>
+              <button id="pieceClose" title="Zoom in on this branch">@Maximize Close-up</button>
+            </div>
+          </div>
+          <div class="pencilSection" data-tab="pieces">
+            <div class="pencilHeading"><strong>Saved pieces</strong></div>
+            <p id="pieceEmpty">Saved branches and cards stay in this browser. Use them on any tree.</p>
+            <div id="pieceList"></div>
+            <div id="piecePlace" hidden>
+              <p>Click wood to place it. Drag to aim, scroll while dragging to turn it. Esc stops.</p>
+              <div id="pieceFields">
+                <label>Size <input id="piece-size" type="range" min="0.2" max="4" step="0.05" aria-label="Piece size"><output></output></label>
+                <label>Turn <input id="piece-turn" type="range" min="-180" max="180" step="5" aria-label="Piece turn"><output></output></label>
+              </div>
+              <div class="pieceRow">
+                <button id="piece-flip" aria-pressed="false">@FlipHorizontal2 Mirror</button>
+                <button id="piece-vary" aria-pressed="true" title="Turn and size every copy a little differently">@Shuffle Vary</button>
+              </div>
+              <button id="pieceEverywhere" title="Use this card for every twig of the tree">@TreeDeciduous Use on every twig</button>
+              <div class="pieceRow">
+                <input id="pieceName" type="text" maxlength="40" aria-label="Piece name">
+                <button id="pieceDelete">Delete</button>
+              </div>
+            </div>
+          </div>
+          <div class="pencilSection" id="pencilBrush" data-tab="branches">
             <div class="pencilHeading"><strong>Next stroke</strong><span id="pencilUnits"></span></div>
             <div id="pencilPresets" role="group" aria-label="Branch brush">
               <button data-brush="leafy">@TreeDeciduous Leafy</button>
@@ -780,7 +859,7 @@
               <button data-brush="bare">@Spline Bare</button>
             </div>
           </div>
-          <div class="pencilSection" id="pencilSymmetry">
+          <div class="pencilSection" id="pencilSymmetry" data-tab="branches">
             <div class="pencilHeading"><strong>Symmetry</strong></div>
             <div id="pencilModes" role="group" aria-label="Symmetry">
               <button data-mode="off" title="Draw single branches">Off</button>
@@ -792,7 +871,7 @@
               <label>Spread<input id="pencilAngle" type="range" min="20" max="360" step="5" aria-label="Spread of the fan"><output></output></label>
             </div>
           </div>
-          <div id="pencilDetail" class="pencilSection">
+          <div id="pencilDetail" class="pencilSection" data-tab="branches">
             <div class="pencilHeading">
               <strong id="pencilSelected">Brush settings</strong>
               <button id="pencilDeselect">@Plus New stroke</button>
@@ -821,7 +900,7 @@
               <button id="pencilUnlink" title="Edit the copies of this branch on their own">@Unlink Unlink</button>
             </div>
           </div>
-          <div class="pencilSection" id="pencilTree">
+          <div class="pencilSection" id="pencilTree" data-tab="branches">
             <div class="pencilHeading"><strong>Drawn branches</strong><span id="pencilCount"></span></div>
             <div id="pencilList"></div>
           </div>

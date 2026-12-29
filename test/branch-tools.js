@@ -36,7 +36,14 @@ try {
   const call = (name, args = {}) =>
     p.evaluate(([name, arg]) => window.treeGenStudio.call('treegen_' + name, arg), [name, args])
   const sketch = async () => (await call('state')).model.branchSketch
+  // Opens the tab of a control first, as a person would.
+  const reveal = (selector) =>
+    p.evaluate((selector) => {
+      const name = document.querySelector(selector)?.closest('.pencilSection[data-tab]')?.dataset.tab
+      if (name) document.querySelector(`#pencilTabs [data-tab=${name}][aria-selected=false]`)?.click()
+    }, selector)
   const button = async (selector) => {
+    await reveal(selector)
     await p.locator(selector).click()
     await wait()
   }
@@ -45,6 +52,7 @@ try {
     await wait()
   }
   const slide = async (id, value) => {
+    await reveal('#' + id)
     await p.locator('#' + id).evaluate((input, value) => {
       input.value = value
       input.dispatchEvent(new Event('input'))
@@ -54,7 +62,7 @@ try {
   }
   const shot = (name) => p.screenshot({ path: out + '/' + name + '.png' })
   async function stroke(...points) {
-    const rect = await p.locator('#viewport canvas:not(#branchInk)').boundingBox()
+    const rect = await p.locator('#viewport canvas[data-engine]').boundingBox()
     const at = ([x, y]) => [rect.x + x * rect.width, rect.y + y * rect.height]
     await p.mouse.move(...at(points[0]))
     await p.mouse.down()
@@ -153,14 +161,20 @@ try {
   await press('b')
 
   // Crown shapes keep the drawn trunk. Sliders regrow until a branch is edited.
-  const { trunk } = await sketch()
+  const { trunk, branches: limbs } = await sketch()
   await button('[data-stencil="umbrella"]')
   now = await sketch()
   assert.ok(now.branches.length > 30)
   assert.deepEqual(now.trunk.points, trunk.points)
   await shot('crown-umbrella')
   await slide('stencil-branches', 24)
-  assert.ok((await sketch()).branches.length <= 24)
+  now = await sketch()
+  assert.ok(now.branches.length <= 24 + limbs.length)
+  for (const { id } of limbs)
+    assert.ok(
+      now.branches.some((b) => b.id === id && !b.grown),
+      'Limb ' + id,
+    )
   const shape = (await sketch()).branches.map((b) => b.points)
   await button('[data-foliage="0"]')
   now = await sketch()
@@ -188,8 +202,9 @@ try {
       const g = c.getContext('2d')
       g.fillStyle = '#fff'
       g.fillRect(0, 0, 300, 300)
-      g.fillStyle = '#263'
+      g.fillStyle = '#5a4030'
       g.fillRect(143, 100, 14, 190)
+      g.fillStyle = '#263'
       g.beginPath()
       g.ellipse(150, 90, wide, 70, 0, 0, 7)
       g.fill()
@@ -223,10 +238,112 @@ try {
   }, last)
   await shot('crown-picture')
 
+  await call('draw', { steps: [{ do: 'leaves', amount: 1 }] })
+  await wait()
+  // Layers by colour, the heat map and the colours of the picture.
+  await button('#referenceSplit')
+  await p.locator('.referencePicture').nth(1).waitFor()
+  await button('#referenceCompare')
+  await p.waitForFunction(() => /\d/.test(document.getElementById('compareParts').textContent))
+  await shot('heat-map')
+  await button('#referenceCompare')
+  const { match } = await call('reference', { compare: true, layers: 'wood' })
+  assert.ok(match.front.all > 0.4 && match.front.all <= 1, 'Match ' + JSON.stringify(match))
+  const { leaf } = (await call('state')).model
+  const seen = await call('reference', { colours: true })
+  await wait()
+  assert.notEqual(seen.leaf, leaf)
+  await slide('look-droop', 0.9)
+  assert.equal((await call('state')).model.droop, 0.9)
+  await p.evaluate(() => {
+    const input = document.getElementById('bark-foot')
+    input.value = '#332211'
+    input.dispatchEvent(new Event('change'))
+  })
+  await wait()
+  assert.equal((await call('state')).model.barkColours.foot, '#332211')
+
+  // A branch becomes a piece and a card. Both are placed with the mouse.
+  await call('draw', {
+    steps: [
+      { do: 'clear' },
+      {
+        do: 'trunk',
+        points: [
+          [0, 0.4, 0],
+          [0, 0.95, 0],
+        ],
+        width: 1.4,
+      },
+      {
+        do: 'branch',
+        t: 0.45,
+        points: [
+          [-0.12, 0.05, 0],
+          [-0.28, 0.1, 0],
+        ],
+      },
+    ],
+  })
+  await wait()
+  const pickBranch = async () => {
+    await button('[data-branch="1"]')
+    await p.locator('#pencilTabs [data-tab=pieces]').click()
+  }
+  const place = async (height, dx) => {
+    await p.locator('#pencilFrame').click()
+    await p.waitForTimeout(400)
+    const foot = await p.locator('#viewport canvas[data-engine]').boundingBox()
+    const y = foot.y + foot.height * height
+    let x = foot.x + foot.width / 2 - 60
+    // Over wood the pointer no longer turns the view.
+    for (let i = 0; i < 20; i++) {
+      await p.mouse.move((x += 8), y)
+      if (!(await p.locator('#viewport canvas.pencilOrbit').count())) break
+    }
+    await p.mouse.down()
+    await p.mouse.move(x + dx, y - 40, { steps: 4 })
+    await p.mouse.wheel(0, 100)
+    await p.mouse.up()
+    await p.waitForTimeout(200)
+    await wait()
+  }
+  await pickBranch()
+  await button('#pieceSave')
+  await place(0.27, 120)
+  now = await sketch()
+  assert.equal(now.branches.length, 2)
+  assert.ok(now.branches[1].points.at(-1)[0] > 0.1, 'The piece points to the right')
+  await press('Escape')
+  await pickBranch()
+  await button('#pieceCard')
+  await place(0.34, 120)
+  await shot('piece-card')
+  now = (await call('state')).model
+  assert.equal(now.branchCards, 'placed')
+  assert.equal(now.branchSketch.sprays.length, 1)
+  assert.equal(await p.locator('#pieceList button').count(), 2)
+  await shot('pieces')
+  await press('Escape')
+  await press('Control+z')
+  await wait()
+  assert.equal((await sketch()).sprays, undefined)
+  const card = await call('card', { branch: 1, view: 'top' })
+  await call('draw', {
+    steps: [
+      { do: 'card', t: 0.7, to: [0, 0.1, card.size], card: card.card, turn: card.turn },
+      { do: 'place', branch: 1, t: 0.6, to: [0, 0.2, -1], turn: 30, size: 0.7 },
+    ],
+  })
+  await wait()
+  now = await sketch()
+  assert.deepEqual([now.sprays.length, now.branches.length], [1, 3])
+
   await p.setViewportSize({ width: 390, height: 844 })
   const bar = await p.locator('#pencilBar').boundingBox()
   assert.ok(bar.x >= 0 && bar.x + bar.width <= 390, 'Toolbar fits a phone')
   await button('#showControls')
+  await reveal('#stencilShapes')
   await p.locator('#stencilShapes').scrollIntoViewIfNeeded()
   await shot('crown-mobile')
   assert.deepEqual(errors, [])

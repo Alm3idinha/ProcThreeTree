@@ -19,7 +19,10 @@ export function strokeCurve(base, stroke, height, trunk = false) {
   return { points, length }
 }
 
-export function growSketch(p, layout, links, axes, { limb, at, leaves, stream }) {
+export function growSketch(p, layout, links, axes, tools) {
+  const { limb, at, stream } = tools
+  let look
+  const leaves = (line, amount, start) => tools.leaves(line, amount, start, look)
   const { trunk, branches } = p.branchSketch
   const h = layout.height
   const graph = branchHierarchy(links, layout)
@@ -105,11 +108,13 @@ export function growSketch(p, layout, links, axes, { limb, at, leaves, stream })
   }
   if (trunk) {
     const { line, radius } = axes[0]
+    look = trunk
     sprout(line, radius, new CatmullRomCurve3(line).getLength(), trunk, stream(0, trunk.variation), true)
     graph.extend(links.length / 3)
   }
   for (const branch of branches) {
     const random = stream(branch.id, branch.variation)
+    look = branch
     const host = axes[graph.resolve(branch)]
     const base = at(host.line, branch.t)
     const { points, length } = strokeCurve(base, branch, h)
@@ -136,10 +141,16 @@ export function growSketch(p, layout, links, axes, { limb, at, leaves, stream })
   // Sprayed shoots come last and stay out of the hierarchy. Strokes can never
   // hang on them, so spraying and erasing leaves every attachment in place.
   layout.sprays = links.length / 3
-  for (const { parent, path, t, to, bare } of p.branchSketch.sprays ?? []) {
+  for (const spray of p.branchSketch.sprays ?? []) {
+    const { parent, path, t, to, bare, card } = spray
+    look = spray
     const host = axes[graph.resolve({ parent, path })]
     const base = at(host.line, t)
     const reach = new V(...to).multiplyScalar(h)
+    if (card) {
+      tools.card(base, reach, spray)
+      continue
+    }
     const mark = Math.round((t + Math.abs(to[0]) * 7 + Math.abs(to[2]) * 13) * 99991)
     const random = stream(1000003 + parent, mark)
     reach.y = Math.max(-0.88 * base.y, reach.y)

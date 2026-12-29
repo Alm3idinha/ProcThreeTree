@@ -34,7 +34,7 @@ const sliders = {
     ['from', 'Crown start', 0.05, 0.85, 0.01, share],
     ['lean', 'Lean', -0.8, 0.8, 0.02, share],
     ['layers', 'Tiers', 2, 12, 1, String],
-    ['branches', 'Branches', 8, 96, 1, String],
+    ['branches', 'Branches', 8, 192, 1, String],
   ],
 }
 function sliderGroup(group, box, set) {
@@ -92,6 +92,23 @@ export function branchPanel(actions) {
   const ranges = fields.map((f) => range(f, actions))
   const presetButtons = [...$('pencilPresets').children]
   for (const b of presetButtons) b.onclick = () => actions.preset(b.dataset.brush)
+  // One tab for each job. A click on a branch opens the tab that edits it.
+  const tabs = [...$('pencilTabs').children],
+    sections = [...$('branchEditor').querySelectorAll(':scope > [data-tab]')]
+  let tab = 'branches'
+  function open(name) {
+    tab = name
+    for (const b of tabs) b.setAttribute('aria-selected', b.dataset.tab === name)
+    for (const s of sections) s.classList.toggle('offTab', s.dataset.tab !== name)
+    $('pencilIntro').classList.toggle('offTab', !['picture', 'branches'].includes(name))
+  }
+  for (const b of tabs)
+    b.onclick = () => {
+      actions.tab(b.dataset.tab)
+      open(b.dataset.tab)
+      $('scroll').scrollTop = 0
+    }
+  open(tab)
   const buttons = {
     New: actions.ground,
     Ground: actions.ground,
@@ -338,5 +355,14 @@ export function branchPanel(actions) {
     list.innerHTML = rows.join('')
     history(blank)
   }
-  return { show, history, sync, act: (name) => actions[name]() }
+  return {
+    show,
+    history,
+    sync,
+    open,
+    get tab() {
+      return tab
+    },
+    act: (name) => actions[name](),
+  }
 }

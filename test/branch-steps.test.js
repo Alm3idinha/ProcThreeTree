@@ -227,7 +227,7 @@ test('steps report what is wrong and leave the drawing alone', () => {
     assert.throws(() => drawTree(sketch, steps), message)
   const many = Array.from({ length: branchLimit / 12 }, (_, i) => ({
     do: 'branch',
-    t: 0.1 * (i + 1),
+    t: 0.05 * (i + 1),
     points: arm,
     mode: 'fan',
     count: 12,

@@ -100,14 +100,16 @@ export function linked(sketch, id) {
 // Writes an edited branch and gives its linked copies the same change.
 export function replaceBranch(sketch, value) {
   const old = sketch.branches.find((b) => b.id === value.id)
-  const next = new Map([[value.id, value]])
+  const next = new Map([[value.id, { ...value }]])
   const spot = (b) => [b.parent, b.t, ...b.path].join()
   for (const { id, from, how } of linked(sketch, value.id)) {
     const row = sketch.branches.find((b) => b.id === id),
       source = next.get(from)
-    const { knots: _, ...plain } = { ...row, ...source }
+    const { knots: _, leafSize, leafColour, ...plain } = { ...row, ...source }
     next.set(id, {
       ...plain,
+      ...(source.leafSize && { leafSize }),
+      ...(source.leafColour && { leafColour }),
       ...placed(how, source),
       id,
       parent: row.parent,
@@ -119,6 +121,8 @@ export function replaceBranch(sketch, value) {
     })
     if (!row.copy) delete next.get(id).copy
   }
+  // An edited branch of a crown is a drawn one from now on, and the next crown keeps it.
+  for (const row of next.values()) delete row.grown
   return { ...sketch, branches: sketch.branches.map((b) => next.get(b.id) ?? b) }
 }
 

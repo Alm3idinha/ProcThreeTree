@@ -1,7 +1,7 @@
 // Fills an outline with branches by space colonization (Runions, Lane and
 // Prusinkiewicz, 2007). The result is an ordinary drawing: a trunk and strokes
 // that can be bent, cut and drawn on. All lengths are shares of the tree height.
-import { branchLimit } from './branch-sketch.js'
+import { branchLimit, sprayLimit } from './branch-sketch.js'
 
 export const crownShapes = [
   'round',
@@ -136,7 +136,7 @@ function runs({ cols, rows, cell, x, y, data }, height, narrow) {
   return found
 }
 const margin = 0.018
-function pictureSpace({ front, side, depth }) {
+function pictureSpace({ front, side, depth, stem }) {
   const step = front.cell
   const levels = []
   for (let y = step / 2; y < front.y + front.rows * step; y += step) {
@@ -200,15 +200,37 @@ function pictureSpace({ front, side, depth }) {
   const girth = waist.length
     ? waist.reduce((sum, l) => sum + Math.min(...l.all.map((r) => r.half), 0.2), 0) / waist.length
     : 0
-  // Thick wood between two layers of leaves is no crown.
-  for (const l of levels) l.wide = l.wide.filter((r) => r.half > girth * 1.3)
   const neck = foot.at(-1) ?? [0, low, 0]
+  // Thick wood between two layers of leaves is no crown. It is where the trunk is.
+  for (const l of levels) {
+    const x = stem?.(l.y)[0] ?? neck[0] + (cx - neck[0]) * clamp((l.y - low) / (top - low), 0, 1)
+    l.wide = l.wide.filter((r) => r.half > girth * 1.3 || Math.abs(r.mid - x) > r.half + girth * 0.5)
+  }
   const reach = Math.max(
     ...(front.data.length ? levels.flatMap((l) => l.all.map((r) => Math.abs(r.mid) + r.half)) : [0.5]),
   )
   const back = side
     ? Math.max(0.05, ...levels.flatMap((l) => l.side.map((r) => Math.abs(r.mid) + r.half)))
     : reach
+  // With leaves told from wood by colour, the crown grows only among leaves.
+  const near = [
+    [0, 0],
+    [margin, 0],
+    [-margin, 0],
+    [0, margin],
+    [0, -margin],
+  ]
+  const leafy = (grid) => {
+    if (!grid?.data.includes(2)) return () => true
+    const { cols, rows, cell, x, y, data } = grid
+    return (u, v) =>
+      near.some(([du, dv]) => {
+        const col = Math.floor((u + du - x) / cell),
+          row = Math.floor((v + dv - y) / cell)
+        return col >= 0 && col < cols && row >= 0 && row < rows && data[row * cols + col] === 2
+      })
+  }
+  const [ahead, aside] = [leafy(front), leafy(side)]
   return {
     low,
     top,
@@ -216,7 +238,7 @@ function pictureSpace({ front, side, depth }) {
     box: [reach, back * depth],
     inside(x, y, z) {
       const l = at(y)
-      if (y < low || y > top) return false
+      if (y < low || y > top || !ahead(x, y) || !aside(-z, y)) return false
       const run = l.wide.find((r) => Math.abs(x - r.mid) < r.half - margin)
       // Shoots still grow past the last branch, so keep off every edge.
       if (
@@ -260,8 +282,51 @@ function spaced(path, step) {
   return out
 }
 
-function colonize(points, stem, { step, near, far, pull, random, first }) {
-  const nodes = stem.map((p, i) => ({ p, from: i - 1, stem: true, ready: i >= first }))
+// Limbs that people drew stay when a crown grows. Branches from an earlier crown
+// make room, except those that carry something drawn.
+export function drawnLimbs({ branches = [] } = {}) {
+  const keep = new Set()
+  for (const row of [...branches].reverse())
+    if (!row.grown || keep.has(row.id)) keep.add(row.id).add(row.parent)
+  return branches.filter((row) => keep.has(row.id))
+}
+
+// The trunk and the drawn limbs as lines, for the crown to grow from.
+function hostStems(path, limbs, first, step) {
+  const stems = [{ id: 0, path, line: spaced(path, step), first }]
+  for (const { id, parent, path: fork, t, points } of limbs) {
+    const host = stems.find((s) => s.id === parent)
+    // Side shoots have no place yet, so nothing grows from a limb on one.
+    if (!host || fork.length) continue
+    let left = t * host.path.slice(1).reduce((sum, p, i) => sum + gap(p, host.path[i]), 0)
+    let base = host.path.at(-1)
+    for (let i = 1; i < host.path.length; i++) {
+      const d = gap(host.path[i], host.path[i - 1])
+      if (left <= d) {
+        base = mix(host.path[i - 1], host.path[i], d && left / d)
+        break
+      }
+      left -= d
+    }
+    const own = [base, ...points.map((p) => p.map((v, k) => v + base[k]))],
+      line = spaced(own, step)
+    stems.push({ id, path: own, line, first: Math.min(line.length - 1, Math.ceil(line.length * 0.22)) })
+  }
+  return stems
+}
+
+function colonize(points, stems, { step, near, far, pull, random }) {
+  const apart = Math.max(1, Math.round((near * 0.8) / step))
+  const nodes = stems.flatMap(({ id, line, first }) =>
+    line.map((p, i) => ({
+      p,
+      from: -1,
+      stem: id,
+      t: i / Math.max(1, line.length - 1),
+      // Limbs branch at intervals and at the tip, not all along at once.
+      ready: i >= first && (!id || (line.length - 1 - i) % apart === 0),
+    })),
+  )
   const best = points.map(() => [-1, Infinity])
   const alive = points.map(() => true)
   const meet = (start) => {
@@ -296,7 +361,7 @@ function colonize(points, stem, { step, near, far, pull, random, first }) {
     const start = nodes.length
     for (const [n, sum] of wish) {
       const node = nodes[n],
-        old = node.from >= 0 && !node.stem ? sub(node.p, nodes[node.from].p) : [0, 0, 0]
+        old = node.from >= 0 ? sub(node.p, nodes[node.from].p) : [0, 0, 0]
       const l = size(sum) || 1
       const dir = sum.map(
         (x, k) => x / l + (old[k] / step) * 0.75 + (k === 1 ? pull : 0) + (random() - 0.5) * 0.16,
@@ -321,15 +386,15 @@ function colonize(points, stem, { step, near, far, pull, random, first }) {
 }
 
 // Splits the grown graph into strokes. The heaviest child continues its limb.
-function strokesOf(nodes, stem) {
+function strokesOf(nodes) {
   const kids = nodes.map(() => [])
-  nodes.forEach((n, i) => i && kids[n.from].push(i))
+  nodes.forEach((n, i) => n.from >= 0 && kids[n.from].push(i))
   const weight = nodes.map(() => 1)
-  for (let i = nodes.length - 1; i > 0; i--) if (!nodes[i].stem) weight[nodes[i].from] += weight[i]
+  for (let i = nodes.length - 1; i > 0; i--) if (nodes[i].from >= 0) weight[nodes[i].from] += weight[i]
   const strokes = []
   const queue = []
-  for (let i = 0; i < stem; i++)
-    for (const k of kids[i]) if (!nodes[k].stem) queue.push({ from: i, first: k, parent: -1 })
+  for (let i = 0; nodes[i]?.from < 0; i++)
+    for (const k of kids[i]) queue.push({ from: i, first: k, parent: -1 })
   for (const { from, first, parent } of queue) {
     const line = [from]
     const index = strokes.length
@@ -356,7 +421,10 @@ export function fillCrown(sketch, options = {}) {
       throw RangeError(`Invalid crown ${key}: use ${lo} to ${hi}`)
     return x
   }
-  const branches = Math.round(value('branches', 60))
+  const limbs = options.limbs === 'new' ? [] : drawnLimbs(sketch ?? {})
+  const room = branchLimit - limbs.length
+  if (room < crownLimits.branches[0]) throw Error('Too many drawn branches for a crown. Cut some first.')
+  const branches = Math.min(room, Math.round(value('branches', 60)))
   const depth = value('depth', 1)
   if (!(foliage >= 0 && foliage <= 2)) throw RangeError(`Invalid crown ${'foliage'}: use ${0} to ${2}`)
   if (!(layers >= 2 && layers <= 12)) throw RangeError(`Invalid crown ${'layers'}: use ${2} to ${12}`)
@@ -364,7 +432,7 @@ export function fillCrown(sketch, options = {}) {
   // A drawn trunk stays as it is. Its crown follows the outline.
   const keep = options.trunk !== 'new' && sketch?.trunk
   const space = picture
-    ? pictureSpace({ ...picture, depth })
+    ? pictureSpace({ ...picture, depth, stem: keep && trunkAt([[0, 0, 0], ...keep.points]) })
     : shapeSpace({
         shape,
         width: value('width', preset.width),
@@ -427,6 +495,7 @@ export function fillCrown(sketch, options = {}) {
       stem.findIndex((p) => p[1] >= Math.min(start, stem.at(-1)[1] * 0.92)),
     ),
   )
+  const stems = hostStems(path, limbs, first, step)
   const pull = picture ? 0.1 : ({ weeping: -0.3, column: 0.55, vase: 0.35, cone: -0.02 }[shape] ?? 0.12)
   let grown,
     near,
@@ -435,19 +504,27 @@ export function fillCrown(sketch, options = {}) {
   // Find the spacing that uses the wanted number of branches.
   for (let i = 0; i < 9; i++) {
     near = (lo + hi) / 2
-    const nodes = colonize(cloud, stem, {
+    const nodes = colonize(cloud, stems, {
       step,
       near,
       far: near * 3.2,
       pull,
-      first,
       random: dice(seed + 7),
     })
-    const strokes = strokesOf(nodes, stem.length).filter((s) => s.line.length > 2)
-    if (strokes.length <= branches) {
-      hi = near
+    const strokes = strokesOf(nodes).filter((s) => s.line.length > 2)
+    const fits = strokes.length <= branches
+    // Drawn limbs always start some twigs, however wide the spacing is.
+    if (fits || (limbs.length && (!grown || strokes.length < grown.strokes.length)))
       grown = { nodes, strokes, near }
-    } else lo = near
+    if (fits) hi = near
+    else lo = near
+  }
+  // Leave out the lightest twigs. A twig is never heavier than its parent.
+  if (grown?.strokes.length > branches) {
+    const order = grown.strokes.map((_, i) => i)
+    order.sort((a, b) => grown.strokes[b].weight - grown.strokes[a].weight || a - b)
+    const keep = new Set(order.slice(0, branches))
+    grown.strokes = grown.strokes.filter((_, i) => keep.has(i))
   }
   if (!grown) throw Error('This outline leaves no room for branches.')
   near = grown.near
@@ -471,10 +548,11 @@ export function fillCrown(sketch, options = {}) {
     return line
   })
   const known = new Map()
+  const above = Math.max(0, ...limbs.map((row) => row.id))
   const heaviest = Math.max(...grown.strokes.map((s) => s.weight))
   const result = []
   // Strokes know their parents by list position before short ones were left out.
-  const all = strokesOf(grown.nodes, stem.length)
+  const all = strokesOf(grown.nodes)
   const place = new Map(all.map((s, i) => [s.line[1], i]))
   grown.strokes.forEach((s, i) => known.set(place.get(s.line[1]), i + 1))
   // A branch that ends in a gap of the outline would be a tuft on bare wood.
@@ -502,9 +580,12 @@ export function fillCrown(sketch, options = {}) {
       base = line[0]
     const parent = s.parent < 0 ? 0 : known.get(s.parent)
     if (parent === undefined) return
-    const host = parent ? grown.strokes[parent - 1].line : stem.map((_, k) => k)
-    const along = lengths(parent ? lines[parent - 1] : stem)
-    const t = along[host.indexOf(s.line[0])] / along.at(-1)
+    const root = grown.nodes[s.line[0]]
+    let { t } = root
+    if (parent) {
+      const along = lengths(lines[parent - 1])
+      t = along[grown.strokes[parent - 1].line.indexOf(s.line[0])] / along.at(-1)
+    }
     const length = lengths(line).at(-1)
     if (gone.has(i + 1)) return
     const count = clamp(Math.round(length / 0.045), 2, 14)
@@ -514,8 +595,8 @@ export function fillCrown(sketch, options = {}) {
       return sub(mix(line[n], line[n + 1], f - n), base).map(tidy)
     })
     result.push({
-      id: i + 1,
-      parent,
+      id: above + i + 1,
+      parent: parent ? above + parent : root.stem,
       path: [],
       t: tidy(clamp(t, 0, 1)),
       points,
@@ -525,6 +606,7 @@ export function fillCrown(sketch, options = {}) {
       reach: tidy(clamp((near * (picture ? 2 : 3)) / length, 0.2, 2)),
       foliage,
       variation: 0,
+      grown: true,
     })
   })
   // Small shoots close the crown around the top of the trunk.
@@ -546,7 +628,11 @@ export function fillCrown(sketch, options = {}) {
       ...(!foliage && { bare: true }),
     }
   })
+  // Shoots that were sprayed on a drawn stem stay too.
+  const held = new Set(limbs.map((row) => row.id))
+  const mine = (sketch?.sprays ?? []).filter((row) => held.has(row.parent))
   // Only where the top is inside the outline, not on bare wood below a layer.
   const tip = trunk.points.at(-1)
-  return { trunk, branches: result, ...(space.inside(...tip) && { sprays }) }
+  const shoots = [...mine, ...(space.inside(...tip) ? sprays : [])].slice(0, sprayLimit)
+  return { trunk, branches: [...limbs, ...result], ...(shoots.length && { sprays: shoots }) }
 }

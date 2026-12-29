@@ -42,7 +42,7 @@ Under **Crown shape**, choose **Round**, **Spreading**, **Column**, **Cone**, **
 | **Width**, **Depth** | Set the crown's size from the front and from the side. |
 | **Crown start** | Set how much of the trunk stays bare. |
 | **Lean** | Push the crown to one side, as wind does. |
-| **Branches** | Set how many branches fill the shape, from 8 to 96. |
+| **Branches** | Set how many branches fill the shape, from 8 to 192. |
 | **Tiers** | Set the number of separate pads, as on a cloud-pruned pine. |
 | **With leaves**, **Branches only** | Grow the entire crown, or the wood alone. |
 | **Vary** | Grow another crown in the same shape. |
@@ -147,7 +147,7 @@ This tool draws branches on wood. For vines on a wall, a ledge or another model,
 
 You can add branches to a generated tree without starting over. The original procedural branches serve as attachment points. **Shape** and **Delete** operate on your strokes. When a procedural fork disappears after a settings change, the attached stroke moves to the closest surviving ancestor. The saved attachment stays available if the fork returns.
 
-Each project supports a trunk, up to 96 drawn branches and up to 600 sprayed shoots. Studio resamples each stroke to at most 32 points and stores attachments relative to their parent. A dense drawing can reach the geometry budget sooner. Reduce **Side shoots** or **Foliage** on long branches if prompted. For large drawings, use a JSON file instead of a share link.
+Each project supports a trunk, up to 192 drawn branches and up to 600 sprayed shoots. Studio resamples each stroke to at most 32 points and stores attachments relative to their parent. A dense drawing can reach the geometry budget sooner. Reduce **Side shoots** or **Foliage** on long branches if prompted. For large drawings, use a JSON file instead of a share link.
 
 ## Draw from code or an agent
 
