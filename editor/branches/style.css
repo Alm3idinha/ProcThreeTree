@@ -140,6 +140,10 @@ body.drawing #viewport canvas.pencilShape {
 #pencilPresets [aria-pressed='true'],
 #pencilPoints[aria-pressed='true'],
 #pencilKinds [aria-pressed='true'],
+#pencilModes [aria-pressed='true'],
+#sprayKinds [aria-pressed='true'],
+#stencilShapes [aria-pressed='true'],
+#pencilAuto[aria-pressed='true'],
 #pencilLockPoint[aria-pressed='true'],
 #pencilList [aria-pressed='true'] {
   color: var(--accent);
@@ -257,6 +261,8 @@ body.drawing #viewport canvas.pencilShape {
   width: 14px;
 }
 #pencilPresets,
+#pencilModes,
+#sprayKinds,
 #pencilKinds,
 #pencilPointActions,
 #pencilActions {
@@ -265,6 +271,10 @@ body.drawing #viewport canvas.pencilShape {
   grid-template-columns: repeat(3, 1fr);
 }
 #pencilPresets button,
+#pencilModes button,
+#sprayKinds button,
+#stencilShapes button,
+#pencilAuto,
 #pencilPoints,
 #pencilPoint button,
 #pencilActions button {
@@ -303,6 +313,10 @@ body.drawing #viewport canvas.pencilShape {
 }
 #pencilPoints[aria-pressed='true'],
 #pencilKinds [aria-pressed='true'],
+#pencilModes [aria-pressed='true'],
+#sprayKinds [aria-pressed='true'],
+#stencilShapes [aria-pressed='true'],
+#pencilAuto[aria-pressed='true'],
 #pencilLockPoint[aria-pressed='true'] {
   border-color: var(--accent);
 }
@@ -318,6 +332,9 @@ body.drawing #viewport canvas.pencilShape {
   color: #c04125;
 }
 #pencilFields label,
+#pencilSpread label,
+#sprayFields label,
+#stencilFields label,
 #referenceControls label {
   display: grid;
   grid-template-columns: 76px minmax(36px, 1fr) 43px;
@@ -332,12 +349,18 @@ body.drawing #viewport canvas.pencilShape {
   cursor: default;
 }
 #pencilFields input,
+#pencilSpread input,
+#sprayFields input,
+#stencilFields input,
 #referenceControls input {
   width: 100%;
   min-width: 0;
   accent-color: var(--accent);
 }
 #pencilFields output,
+#pencilSpread output,
+#sprayFields output,
+#stencilFields output,
 #referenceControls output {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -472,4 +495,42 @@ body.drawing #busy {
   #pencilBar button {
     padding-inline: 4px;
   }
+}
+
+#pencilAuto {
+  width: 100%;
+  margin: 8px 0;
+}
+#pencilSpread {
+  margin-top: 6px;
+}
+#stencilShapes {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, 1fr);
+}
+#branchEditor #stencilShapes button {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 54px;
+  transition: none;
+  padding: 4px 0;
+  font-size: 11px;
+}
+#stencilShapes svg {
+  width: 24px;
+  height: 24px;
+}
+#stencilFields,
+#sprayFields {
+  margin-top: 8px;
+}
+#stencilLeaves {
+  margin: 8px 0 0;
+}
+#branchEditor #pencilRegrow,
+#branchEditor #pencilUnspray {
+  min-height: 25px;
+  padding: 2px 6px;
+  color: var(--accent);
 }

@@ -1,5 +1,11 @@
 import * as T from 'three'
-import { branchLimit, pointLimit, withoutBranch } from '../../src/branch-sketch.js'
+import {
+  branchLimit,
+  branchSketch,
+  pointLimit,
+  sprayLimit,
+  withoutBranch,
+} from '../../src/branch-sketch.js'
 import {
   addKnot,
   closest,
@@ -13,7 +19,21 @@ import {
   setLock,
 } from '../../src/branch-curve.js'
 import { branchPanel, presets, $ } from './panel.js'
-import { pencilSpace, scaffold, along, simplify, bend, knot, nextId, round, whorl } from './space.js'
+import { pencilSpace, scaffold, along, simplify, bend, knot, round } from './space.js'
+import {
+  addBranch,
+  arrange,
+  copyFork,
+  linked,
+  nextId,
+  place,
+  replaceBranch,
+  spreadLimits,
+  unlink,
+} from '../../src/branch-symmetry.js'
+import { crownDefaults, fillCrown } from '../../src/branch-fill.js'
+import { drawTree } from '../../src/branch-steps.js'
+import { crownOutline, pullCrown } from './crown.js'
 import { axisNames, hold, openAxes, slide, toggleLock, typeDistance, typedMove } from './constrain.js'
 import { drawingOverlay } from './ink.js'
 import { longLens, referenceImages } from './reference.js'
@@ -46,11 +66,27 @@ export function branchEditor({
   let active = false,
     blank = false,
     wood = false,
-    shape = false
+    shape = false,
+    spray = false
   let axes,
     sketch = empty(),
     preset = 'leafy',
-    brush = presets.leafy
+    brush = presets.leafy,
+    autoCrown = false,
+    symmetry = { mode: 'off', count: 3, angle: 360 },
+    can = { kind: 'leaves', size: 0.07, length: 0.05, amount: 3 },
+    stencil = {
+      shape: null,
+      width: 0.74,
+      from: 0.3,
+      depth: 1,
+      lean: 0,
+      layers: 6,
+      branches: 60,
+      foliage: 1,
+      seed: 1,
+    },
+    grown
   let id = null,
     height,
     drag,
@@ -61,6 +97,7 @@ export function branchEditor({
     beforeGround,
     viewDirty = true,
     projected = false
+  const firstBrush = () => (autoCrown ? { ...trunkBrush, shoots: 12, foliage: 1 } : trunkBrush)
   const strokeOf = (key) =>
     key == null ? null : key === 0 ? sketch.trunk : sketch.branches.find((b) => b.id === key)
   const selected = () => strokeOf(id)
@@ -93,6 +130,8 @@ export function branchEditor({
     const knots = moveKnot(stroke.knots, d.hit, delta.toArray())
     return { ...stroke, knots, points: curvePoints(knots, pointLimit) }
   }
+  // Half the trunk above its flare, as a share of the height.
+  const girth = ({ radius, height }) => (0.85 * radius) / height
   const allowed = (tree) => !!tree?.children[0].geometry.branchLayout && tree.recipe.habit !== 'uprooted'
   const busy = () => !$('busy').hidden
   const lens = longLens(camera, controls)
@@ -117,6 +156,13 @@ export function branchEditor({
     ground,
     done,
     mode,
+    spray: sprayMode,
+    can(value) {
+      can = { ...can, ...value }
+      sync()
+    },
+    unspray: () => save({ ...sketch, sprays: undefined }, id),
+    stencil: growStencil,
     select,
     cut,
     undo() {
@@ -164,18 +210,111 @@ export function branchEditor({
     whorl() {
       drop()
       if (!id || busy()) return
-      const { parent } = axes.handles.get(id),
-        t = selected().t
-      const direction = along(parent.line, Math.min(1, t + 0.02))
-        .sub(along(parent.line, Math.max(0, t - 0.02)))
-        .normalize()
-      try {
-        save(whorl(sketch, id, direction), id)
-      } catch (e) {
-        notify(e.message)
-      }
+      copy('fan')
+    },
+    mirror() {
+      drop()
+      if (id && !busy()) copy('mirror')
+    },
+    unlink() {
+      drop()
+      if (id && !busy()) save(unlink(sketch, id), id)
+    },
+    symmetry(value) {
+      drop()
+      symmetry = { ...symmetry, ...value }
+      for (const key of ['count', 'angle']) symmetry[key] = clamp(symmetry[key], ...spreadLimits[key])
+      sync()
+    },
+    autoCrown() {
+      autoCrown = !autoCrown
+      sync()
     },
   })
+  // Grows the crown inside a shape. While nothing else was edited, the sliders
+  // regrow it. After that they only set up the next one.
+  async function growStencil(value) {
+    drop()
+    if (blank || drag || busy()) return
+    const { shape: name, seed, foliage } = value
+    if (name) stencil = { ...stencil, ...crownDefaults[name], lean: 0 }
+    const same = !!grown && grown === sketch
+    stencil = { ...stencil, ...value }
+    if (!name && !same && seed === undefined) return sync()
+    if (!stencil.shape) return sync()
+    // Only the leaves change, so every branch stays where it is.
+    if (same && foliage !== undefined && !name) {
+      const { own } = grown
+      save(drawTree(sketch, [{ do: 'leaves', amount: foliage }]), id)
+      grown = Object.defineProperty(sketch, 'own', { value: own, configurable: true })
+      return sync()
+    }
+    try {
+      const picture = stencil.shape === 'picture' ? await reference.outlines() : undefined
+      if (!active || blank || drag || busy()) return
+      const { width, from, lean, ...rest } = stencil
+      // A trunk that came with the last crown moves with the outline.
+      const trunk = same && grown.own ? 'new' : undefined
+      const own = !!trunk || !sketch.trunk
+      const next = branchSketch(
+        fillCrown(sketch, {
+          ...rest,
+          ...(picture ? { picture } : { width, from, lean }),
+          girth: girth(model().recipe),
+          trunk,
+        }),
+      )
+      save(next, null)
+      if (sketch === next) {
+        grown = next
+        Object.defineProperty(grown, 'own', { value: own, configurable: true })
+      }
+    } catch (e) {
+      notify(e.message)
+    }
+    sync()
+  }
+  const flow = (line, t) => along(line, Math.min(1, t + 0.02)).sub(along(line, Math.max(0, t - 0.02)))
+  function copy(mode) {
+    const { t, points } = selected()
+    const copies = arrange(
+      { ...symmetry, mode },
+      flow(axes.handles.get(id).parent.line, t).toArray(),
+      points.at(-1),
+    )
+    try {
+      save(copyFork(sketch, id, copies), id)
+    } catch (e) {
+      notify(e.message)
+    }
+  }
+  // Where the symmetry repeats a new stroke: one start and one turn for each copy.
+  function repeats(hit, origin, path) {
+    const { owner, path: limb } = hit.axis
+    const family = owner ? linked(sketch, owner) : []
+    if (family.length)
+      return family.flatMap(({ id, apply }) => {
+        const host = axes.limbs.find((a) => a.owner === id && a.path.join() === limb.join())
+        return host ? [{ host, origin: along(host.line, hit.t), apply }] : []
+      })
+    const out = path.at(-1).clone().sub(origin)
+    if (symmetry.mode === 'off' || out.lengthSq() < 1e-12) return []
+    return arrange(symmetry, flow(hit.axis.line, hit.t).toArray(), out.toArray()).map((how) => ({
+      host: hit.axis,
+      origin,
+      apply: (v) => place(how, v),
+    }))
+  }
+  const repeated = (twins, origin, path) =>
+    twins.map((twin) =>
+      [
+        twin.origin,
+        ...path.map((p) => new V(...twin.apply(p.clone().sub(origin).toArray())).add(twin.origin)),
+      ].map((p) => space.project(p)),
+    )
+  const right = () => new V(1, 0, 0).applyQuaternion(camera.quaternion).setY(0).normalize()
+  const crown = (trunk = sketch.trunk) =>
+    trunk?.shoots && crownOutline(trunk, axes.handles.get(0).line, right(), model().recipe.droop)
   function save(next, selection) {
     try {
       commit(next)
@@ -195,12 +334,7 @@ export function branchEditor({
   function change(value) {
     drop()
     if (!selected() || drag) return
-    save(
-      id === 0
-        ? { ...sketch, trunk: value }
-        : { ...sketch, branches: sketch.branches.map((b) => (b.id === id ? value : b)) },
-      id,
-    )
+    save(id === 0 ? { ...sketch, trunk: value } : replaceBranch(sketch, value), id)
   }
   function rework(edit) {
     drop()
@@ -247,6 +381,13 @@ export function branchEditor({
       height,
       moving: reference.moving,
       point: selected()?.knots && gripped(),
+      symmetry,
+      autoCrown,
+      links: id ? linked(sketch, id).length : 0,
+      spray,
+      can,
+      stencil,
+      pictures: reference.ready,
     })
     if (drag?.grab)
       $('pencilHint').innerHTML =
@@ -266,9 +407,88 @@ export function branchEditor({
     if (blank || drag) return
     if (on && !sketch.trunk && !sketch.branches.length) return
     shape = on
+    spray = false
     hover = null
     if (shape && !selected()) id = sketch.branches.at(-1)?.id ?? 0
     sync()
+  }
+  function sprayMode() {
+    drop()
+    reference.stop()
+    if (blank || drag) return
+    spray = !spray
+    shape = false
+    hover = null
+    sync()
+  }
+  // The spray circle in pixels, for a tree seen from any distance.
+  function circle() {
+    const middle = new V(0, height / 2, 0)
+    const edge = right()
+      .multiplyScalar(can.size * height)
+      .add(middle)
+    return Math.max(8, space.project(middle).distanceTo(space.project(edge)))
+  }
+  function sprayAt(d, pt) {
+    if (d.last && d.last.distanceTo(pt) < d.radius * 0.45) return
+    d.last = pt
+    if (can.kind === 'erase') {
+      for (const row of d.old)
+        if (row.ends.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < d.radius)) d.gone.add(row.dab)
+      return
+    }
+    for (let i = 0; i < can.amount; i++) {
+      const angle = Math.random() * 2 * Math.PI,
+        away = d.radius * Math.sqrt(Math.random())
+      const spot = new V(pt.x + away * Math.cos(angle), pt.y + away * Math.sin(angle), 0)
+      const hit = space.pick(axes.limbs, spot, d.radius * 0.6)
+      if (!hit) continue
+      const forward = flow(hit.axis.line, hit.t).normalize()
+      const out = new V().randomDirection()
+      out.addScaledVector(forward, -out.dot(forward)).normalize()
+      // Shoots lean towards the place that was sprayed.
+      const aim = space
+        .unproject(spot, hit.base)
+        .sub(hit.base)
+        .divideScalar(height * can.size)
+      const to = out
+        .multiplyScalar(0.8)
+        .addScaledVector(forward, 0.45)
+        .add(aim.clampLength(0, 1))
+        .add(new V(0, 0.22, 0))
+        .setLength(can.length * (0.75 + 0.5 * Math.random()))
+      const add = (axis, vector) => {
+        if ((sketch.sprays?.length ?? 0) + d.dabs.length >= sprayLimit) return (d.full = true)
+        const base = along(axis.line, hit.t)
+        d.dabs.push({
+          row: {
+            parent: axis.owner,
+            path: axis.path,
+            t: round(hit.t),
+            to: vector.map(round),
+            ...(can.kind === 'twigs' && { bare: true }),
+          },
+          ends: [base, new V(...vector).multiplyScalar(height).add(base)].map((p) => space.project(p)),
+        })
+      }
+      add(hit.axis, to.toArray())
+      const path = [to.clone().multiplyScalar(height).add(hit.base)]
+      for (const { host, apply } of repeats(hit, hit.base, path)) add(host, apply(to.toArray()))
+    }
+  }
+  function sprayed() {
+    const limbs = new Map(axes.limbs.map((a) => [a.owner + ':' + a.path.join(), a]))
+    return (sketch.sprays ?? []).flatMap((dab) => {
+      const host = limbs.get(dab.parent + ':' + dab.path.join())
+      if (!host) return []
+      const base = along(host.line, dab.t)
+      return [
+        {
+          dab,
+          ends: [base, new V(...dab.to).multiplyScalar(height).add(base)].map((p) => space.project(p)),
+        },
+      ]
+    })
   }
   function select(key) {
     drop()
@@ -289,7 +509,7 @@ export function branchEditor({
         flat: lens.on,
       }
       blank = true
-      shape = wood = false
+      shape = spray = wood = false
       id = null
       reference.stop()
       if (!reference.match()) {
@@ -326,15 +546,34 @@ export function branchEditor({
       reference.draw()
       viewDirty = false
     }
-    let ghost
-    if (drag) {
+    let ghost,
+      twins = []
+    if (drag && drag.kind !== 'spray') {
       const path = drag.edited
         ? drag.edited.points.map((q) => new V(...q).multiplyScalar(height).add(drag.origin))
         : expanded()
       ghost = [drag.origin, ...path].map((p) => space.project(p))
+      if (drag.kind === 'add' && path.length)
+        twins = repeated(repeats(drag.hit, drag.origin, path), drag.origin, path)
+      else if (drag.kind === 'shape' && id)
+        twins = repeated(
+          linked(sketch, id).flatMap(({ id, apply }) =>
+            axes.handles.has(id) ? [{ origin: axes.handles.get(id).line[0], apply }] : [],
+          ),
+          drag.origin,
+          path,
+        )
     }
     const pulling = !!drag?.edited
-    let mark, guides, net
+    let mark, guides, net, dust
+    if (spray && cursor) {
+      const { x, y } = point(canvas, cursor)
+      dust = { x, y, r: drag?.radius ?? circle(), erase: can.kind === 'erase' }
+      if (drag?.kind === 'spray') {
+        dust.fresh = drag.dabs.map((d) => d.ends)
+        dust.gone = drag.old.filter((d) => drag.gone.has(d.dab)).map((d) => d.ends)
+      }
+    }
     const stroke = drag ? drag.edited : shape && axes.handles.has(id) && selected()
     if (stroke?.knots)
       net = knotNet(
@@ -359,6 +598,8 @@ export function branchEditor({
       mark = along(axes.handles.get(id).screen, t)
       mark.inner = t > 0 && t < 1
     }
+    const outline =
+      shape && id === 0 && (!drag || drag.kind === 'crown') && crown(drag ? drag.edited : undefined)
     ink.paint({
       blank,
       origin: space.project(new V()),
@@ -370,7 +611,13 @@ export function branchEditor({
       id,
       hover,
       ghost,
-      brush: blank ? trunkBrush : brush,
+      twins,
+      dust,
+      crown: outline && {
+        outline: outline.outline.map((p) => space.project(p)),
+        grips: outline.grips.map((p) => space.project(p)),
+      },
+      brush: blank ? firstBrush() : brush,
       drawn: sketch.trunk,
     })
   }
@@ -394,6 +641,10 @@ export function branchEditor({
     blank = false
     if (!selected()) id = null
     if (!sketch.trunk && !sketch.branches.length) shape = false
+    if (grown && JSON.stringify(grown) === JSON.stringify(sketch)) {
+      const { own } = grown
+      grown = Object.defineProperty(sketch, 'own', { value: own, configurable: true })
+    }
     hover = null
     viewDirty = true
     ink.resize()
@@ -414,7 +665,7 @@ export function branchEditor({
       return
     enter()
     active = true
-    shape = wood = blank = false
+    shape = spray = wood = blank = false
     id = null
     ink.show(true)
     panel.show(true)
@@ -428,7 +679,7 @@ export function branchEditor({
     restoreView()
     lens.set(false)
     reference.show(false)
-    active = blank = shape = wood = false
+    active = blank = shape = spray = wood = false
     axes = hover = null
     sketch = empty()
     canvas.classList.remove('pencilOrbit', 'pencilShape')
@@ -482,6 +733,12 @@ export function branchEditor({
   function pick(pt, touch) {
     if (viewDirty) paint()
     // At a joint two paths overlap. Give the selected base grip priority.
+    if (shape && id === 0)
+      for (const base of crown()?.grips ?? []) {
+        const { x, y } = space.project(base)
+        if (Math.hypot(x - pt.x, y - pt.y) < (touch ? 22 : 12))
+          return { axis: axes.handles.get(0), base, x, y, t: 1, crown: true }
+      }
     if (shape && id != null && axes.handles.has(id)) {
       const axis = axes.handles.get(id),
         stroke = selected()
@@ -528,7 +785,7 @@ export function branchEditor({
       samples: [],
       depth: 0,
       travel: 0,
-      edited: kind === 'shape' || kind === 'graft' ? selected() : null,
+      edited: ['shape', 'graft', 'crown'].includes(kind) ? selected() : null,
       ...rest,
     }
     if (kind === 'graft') {
@@ -543,7 +800,7 @@ export function branchEditor({
     sync()
   }
   function grab() {
-    if (blank || busy()) return
+    if (blank || spray || busy()) return
     if (!sketch.trunk && !sketch.branches.length) return notify('Draw a trunk or a branch first.')
     reference.stop()
     const before = id
@@ -560,9 +817,10 @@ export function branchEditor({
     if (stroke.knots) {
       part = shape ? gripped() : { k: stroke.knots.length - 1 }
       const { k, side } = part
-      if (stroke.knots[k].lock || (!id && !k && !side)) {
+      const foot = !id && !k && !side
+      if (stroke.knots[k].lock || foot) {
         id = before
-        return notify(k || side ? 'Unlock this point to move it.' : 'The trunk stays on the ground.')
+        return notify(foot ? 'The trunk stays on the ground.' : 'Unlock this point to move it.')
       }
     }
     const graft =
@@ -636,6 +894,28 @@ export function branchEditor({
       return
     }
     const pt = point(canvas, e)
+    if (spray) {
+      cursor = { clientX: e.clientX, clientY: e.clientY }
+      if (viewDirty) paint()
+      const radius = circle()
+      // Outside the tree a drag still turns the view.
+      if (!space.pick(axes.limbs, pt, radius)) return
+      e.stopImmediatePropagation()
+      e.preventDefault()
+      canvas.setPointerCapture(e.pointerId)
+      controls.enabled = false
+      drag = {
+        kind: 'spray',
+        pointer: e.pointerId,
+        pt,
+        radius,
+        dabs: [],
+        gone: new Set(),
+        old: sprayed(),
+        depth: 0,
+      }
+      return update(pt)
+    }
     const hit = blank ? null : pick(pt, e.pointerType === 'touch')
     if (!blank && !hit) return // Empty space remains available for OrbitControls.
     e.stopImmediatePropagation()
@@ -660,12 +940,12 @@ export function branchEditor({
     const base = hit?.base ?? new V()
     if (shape) {
       // Pressing the curve between two points keeps the held one.
-      if (hit.i == null || id !== hit.axis.owner)
+      if (!hit.crown && (hit.i == null || id !== hit.axis.owner))
         grip = { id: hit.axis.owner, t: hit.t, k: hit.k, side: hit.side }
       id = hit.axis.owner
       if (hit.graft && selected().knots?.[0].lock) hit.graft = false
     }
-    take(blank ? 'trunk' : hit.graft ? 'graft' : shape ? 'shape' : 'add', hit, {
+    take(blank ? 'trunk' : hit.crown ? 'crown' : hit.graft ? 'graft' : shape ? 'shape' : 'add', hit, {
       pointer: e.pointerId,
       pt,
       start: space.unproject(pt, base),
@@ -700,6 +980,11 @@ export function branchEditor({
   function update(pt) {
     const d = drag
     d.current = pt
+    if (d.kind === 'spray') {
+      sprayAt(d, pt)
+      paint()
+      return
+    }
     if (d.grab) {
       // Without a mouse so far, its first position is where the move starts.
       if (pt && !d.pt) {
@@ -730,6 +1015,12 @@ export function branchEditor({
       paint()
       return
     }
+    if (d.kind === 'crown') {
+      const goal = d.hit.base.clone().add(space.unproject(pt, d.hit.base)).sub(d.start)
+      d.edited = pullCrown(selected(), d.hit.axis.line, right(), model().recipe.droop, goal)
+      paint()
+      return
+    }
     if (d.kind === 'shape') {
       d.edited = reshape(d, pulled(d, pt).divideScalar(height))
       paint()
@@ -750,14 +1041,14 @@ export function branchEditor({
       e.stopImmediatePropagation()
       update(pt)
     } else if (!drag && !blank && !e.buttons && !busy()) {
-      hover = pick(pt, e.pointerType === 'touch')
+      hover = spray ? null : pick(pt, e.pointerType === 'touch')
       if (hover && !shape) {
         const origin = hover.base
-        hover.preview = [origin, ...sprout({ pt, origin, hit: hover, depth: 0 })].map((p) =>
-          space.project(p),
-        )
+        const path = sprout({ pt, origin, hit: hover, depth: 0 })
+        hover.preview = [origin, ...path].map((p) => space.project(p))
+        hover.twins = repeated(repeats(hover, origin, path), origin, path)
       }
-      canvas.classList.toggle('pencilOrbit', !hover)
+      canvas.classList.toggle('pencilOrbit', !hover && !spray)
       canvas.classList.toggle('pencilShape', !!hover && shape)
       paint()
     }
@@ -795,7 +1086,7 @@ export function branchEditor({
   }
   // Stores a pulled point or a moved fork as a single edit.
   function finish(d, moved) {
-    if (d.kind === 'shape' && moved && d.edited !== selected()) change(d.edited)
+    if (['shape', 'crown'].includes(d.kind) && moved && d.edited !== selected()) change(d.edited)
     else if (d.kind === 'graft' && moved && d.socket) {
       const { axis, t } = d.socket
       const [stem, ...descendants] = d.family
@@ -808,9 +1099,21 @@ export function branchEditor({
     e.stopImmediatePropagation()
     update(point(canvas, e))
     const d = drag
+    if (d.kind === 'spray') {
+      release()
+      if (d.full) notify(`A tree can hold up to ${sprayLimit} sprayed shoots.`)
+      const sprays = [
+        ...(sketch.sprays ?? []).filter((dab) => !d.gone.has(dab)),
+        ...d.dabs.map(({ row }) => row),
+      ]
+      if (d.dabs.length || d.gone.size)
+        save({ ...sketch, sprays: sprays.length ? sprays : undefined }, id)
+      else sync()
+      return
+    }
     const path = d.kind === 'add' && d.travel < 6 ? sprout(d) : expanded()
     release()
-    if (d.kind === 'graft') return finish(d, d.travel > 3)
+    if (d.kind === 'graft' || d.kind === 'crown') return finish(d, d.travel > 3)
     if (d.kind === 'shape') {
       const moved = d.travel > 2 || !!d.depth
       const stroke = selected(),
@@ -835,7 +1138,7 @@ export function branchEditor({
         sync()
         return
       }
-      save({ trunk: { ...trunkBrush, points }, branches: [] }, 0)
+      save({ trunk: { ...firstBrush(), points }, branches: [] }, 0)
       return
     }
     const { axis, t } = d.hit
@@ -847,7 +1150,13 @@ export function branchEditor({
       points,
       ...brush,
     }
-    save({ ...sketch, branches: [...sketch.branches, branch] }, branch.id)
+    const copies = arrange(symmetry, flow(axis.line, t).toArray(), points.at(-1))
+    try {
+      save(addBranch(sketch, branch, copies), branch.id)
+    } catch (e) {
+      notify(e.message)
+      sync()
+    }
   }
   // Follow the mouse everywhere, so a grab starts from where it is.
   window.addEventListener(
@@ -883,7 +1192,7 @@ export function branchEditor({
       if (!drag) return
       e.preventDefault()
       e.stopImmediatePropagation()
-      if (drag.kind === 'graft') return
+      if (['graft', 'crown', 'spray'].includes(drag.kind)) return
       drag.depth = clamp(drag.depth + Math.sign(e.deltaY) * 0.035, -1.2, 1.2)
       update(drag.current ?? drag.pt)
       if (drag.grab) return
@@ -930,6 +1239,7 @@ export function branchEditor({
         else done()
       } else if (drag) return
       else if (key === 'v') mode(true)
+      else if (key === 's') sprayMode()
       else if (key === 'g') grab()
       else if (key === 'x') toggleWood()
       else if (key === 'p' && shape) panel.act('points')
@@ -957,6 +1267,10 @@ export function branchEditor({
     get reference() {
       return reference.value
     },
+    allowed,
+    girth,
+    outlines: () => reference.outlines(),
+    setPictures: (files) => reference.set(files),
     set reference(value) {
       reference.value = value
     },

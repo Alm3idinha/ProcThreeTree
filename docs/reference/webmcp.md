@@ -19,6 +19,9 @@ Studio registers with [the browser's WebMCP API](https://developer.chrome.com/do
 | `treegen_edit` | Change a group of recipe fields as one undoable edit. Use metres and hex colours. |
 | `treegen_shader` | Inspect the current graph, list nodes and styles, validate a graph or compile its GLSL. |
 | `treegen_set_shader` | Apply a preset or graph, patch node inputs and parameters, change output settings or clear the style. |
+| `treegen_sketch` | Read the drawn trunk and branches with their ids, the crown shapes and the steps for `treegen_draw`. |
+| `treegen_draw` | Draw or change a tree by hand: trunk, branches, mirrored and fanned copies, crowns, sprayed leaves and twigs. One call is one undo step. |
+| `treegen_reference` | Set a front and a side picture to trace or to grow a crown in. |
 | `treegen_growth` | Simulate age, water, soil, sunlight, terrain, fertility and prevailing wind. |
 | `treegen_wind` | Preview sway and leaf flutter on a flexible mesh. Optional `flutterHz` sets a primary rate from 0 to 12 Hz. |
 | `treegen_lod` | Set the LOD profile, level count, triangles per level, collision type and bundle format. |
@@ -52,6 +55,29 @@ await call('treegen_export', { format: 'glb' })
 ```
 
 Call operations sequentially. Unknown tools and invalid parameters reject the promise. Native tool executions return JSON text. Local calls return structured values. The local interface is independent of browser registration.
+
+### Draw a tree
+
+`treegen_sketch` returns the current drawing, the limits and a short help text for each step. Points, lengths and widths are shares of the tree height, with +Y up. `t` runs from 0 at the start of a stem to 1 at its tip.
+
+```js
+const { call } = window.treeGenStudio
+await call('treegen_draw', { steps: [
+  { do: 'trunk', points: [[0, 0, 0], [0.05, 0.3, 0], [-0.03, 0.62, 0]] },
+  { do: 'crown', shape: 'layers', layers: 4, width: 0.9, foliage: 0 },
+  { do: 'branch', t: 0.35, points: [[0, 0, 0], [0.1, 0.02, 0], [0.18, 0.08, 0]], mode: 'mirror' },
+  { do: 'spray', parent: 0, from: 0.7, to: 1, count: 24, length: 0.05 },
+] })
+```
+
+To grow a crown from pictures, send them first as data URLs. The side picture is the tree seen from its right.
+
+```js
+await call('treegen_reference', { front: frontDataUrl, side: sideDataUrl })
+await call('treegen_draw', { steps: [{ do: 'crown', shape: 'picture', branches: 60 }] })
+```
+
+If a step is wrong, the error names it, such as `Step 2: No branch 40`, and the tree stays as it was. See [Draw branches](../guides/draw-branches.md).
 
 ### Change tree height
 

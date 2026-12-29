@@ -3404,6 +3404,7 @@ function growBase(recipe) {
     const remains = (end) => ids.subarray(0, end).filter((id) => id >= 0).length
     firstLimb = branchLayout.first = remains(firstLimb)
     branchLayout.end = remains(branchLayout.end)
+    if (branchLayout.sprays != null) branchLayout.sprays = remains(branchLayout.sprays)
     stubStart = Infinity
     keepLeaves((i) => sawn.leaves[i])
     follow(joins, (join) => ids[join.id] >= 0)

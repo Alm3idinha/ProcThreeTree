@@ -5,6 +5,7 @@ import { curvePoints, knotKinds, knotLimit } from './branch-curve.js'
 // generated vertex indices or a second copy of the tree.
 export const branchLimit = 96
 export const pointLimit = 32
+export const sprayLimit = 600
 const check = (ok, field) => {
   if (!ok) throw Error('Invalid branch sketch: ' + field)
 }
@@ -64,6 +65,17 @@ function stroke(value, trunk) {
     reach: number(value.reach ?? 1, 0.2, 2, 'shoot length'),
     foliage: number(value.foliage ?? (trunk ? 0 : 1), 0, 2, 'foliage'),
     variation: number(value.variation ?? 0, 0, 1000000, 'variation', true),
+    ...(trunk && value.from != null && { from: number(value.from, 0.05, 0.9, 'crown start') }),
+  }
+}
+// Links a mirrored or turned copy to its original, so Studio can edit them together.
+function link(value) {
+  check(value && typeof value === 'object', 'copy')
+  const { of, axis, turn } = value
+  return {
+    of: number(of, 1, 1000000, 'copy', true),
+    axis: vector(axis, 'copy axis'),
+    ...(turn != null && { turn: number(turn, -360, 360, 'copy angle') }),
   }
 }
 export function branchSketch(input) {
@@ -85,9 +97,30 @@ export function branchSketch(input) {
       path: Array.from(path, (n) => number(n, 0, 65535, 'limb', true)),
       t: number(t, 0, 1, 'attachment'),
       ...stroke(row, false),
+      ...(row.copy && { copy: link(row.copy) }),
     })
     ids.add(id)
   }
+  const sprays = input.sprays ?? []
+  check(Array.isArray(sprays) && sprays.length <= sprayLimit, 'spray count')
+  if (sprays.length)
+    result.sprays = sprays.map((row) => {
+      check(row && typeof row === 'object', 'spray')
+      const { parent = 0, path = [], t, to, bare } = row
+      check(ids.has(parent), 'spray without a parent')
+      check(Array.isArray(path) && path.length <= 12, 'attachment')
+      const tip = vector(to, 'spray')
+      check(Math.hypot(...tip) >= 0.002, 'spray length')
+      return {
+        parent,
+        path: Array.from(path, (n) => number(n, 0, 65535, 'limb', true)),
+        t: number(t, 0, 1, 'attachment'),
+        to: tip,
+        ...(bare && { bare: true }),
+      }
+    })
+  // A copy outlives the branch it was made from.
+  for (const row of result.branches) if (row.copy && !ids.has(row.copy.of)) delete row.copy
   return result
 }
 
@@ -113,7 +146,7 @@ export function branchHierarchy(links, layout) {
       if (owner != null || nodes[links[next * 3]]) add(next, owner)
     }
   }
-  extend(layout.end)
+  extend(Math.min(layout.end, layout.sprays ?? Infinity))
   function resolve({ parent, path }) {
     let host = stems.get(parent)
     for (const i of path) {
@@ -133,5 +166,6 @@ export function withoutBranch(sketch, id) {
     if (removed.has(row.parent)) removed.add(row.id)
     return !removed.has(row.id)
   })
-  return { ...sketch, branches }
+  const sprays = sketch.sprays?.filter((row) => !removed.has(row.parent))
+  return { ...sketch, branches, ...(sprays && { sprays }) }
 }

@@ -699,6 +699,7 @@
         <div id="pencilBar" role="group" aria-label="Branch tools" hidden>
           <button id="pencilDraw" title="Grow a branch (B)" aria-label="Draw mode">@PencilLine <span>Draw</span></button>
           <button id="pencilShape" title="Reshape drawn strokes (V)" aria-label="Shape mode">@Spline <span>Shape</span></button>
+          <button id="pencilSpray" title="Spray leaves or twigs onto wood (S)" aria-label="Spray mode">@SprayCan <span>Spray brush</span></button>
           <i></i>
           <button id="pencilWood" title="Show wood only (X)" aria-label="Show wood only">@EyeOff</button>
           <button id="pencilFrame" title="Frame tree (F)" aria-label="Frame tree">@Scan</button>
@@ -717,6 +718,7 @@
             <h1>Draw branches</h1>
             <div id="pencilSpecies"></div>
             <button id="pencilNew">@Sprout Start from ground</button>
+            <button id="pencilAuto" title="Grow side branches and leaves on the trunk you draw" aria-pressed="false" hidden>@TreeDeciduous Automatic crown</button>
             <p id="pencilGuide"></p>
             <p id="pencilKeys" hidden>Press G to move the ringed point, then X, Y or Z to follow one axis. Add Shift to leave that axis out. Type a distance in metres if you like.</p>
           </div>
@@ -750,12 +752,44 @@
               </div>
             </div>
           </div>
+          <div class="pencilSection" id="stencilPanel">
+            <div class="pencilHeading"><strong>Crown shape</strong><button id="pencilRegrow" title="Grow another crown in this shape">@Shuffle Vary</button></div>
+            <div id="stencilShapes" role="group" aria-label="Crown shape"></div>
+            <div id="stencilControls" hidden>
+              <div id="stencilFields"></div>
+              <div id="stencilLeaves" class="referenceRow" role="group" aria-label="Foliage">
+                <button data-foliage="1">With leaves</button>
+                <button data-foliage="0">Branches only</button>
+              </div>
+            </div>
+          </div>
+          <div class="pencilSection" id="sprayPanel" hidden>
+            <div class="pencilHeading"><strong>Spray brush</strong><button id="pencilUnspray">@Trash2 Remove all</button></div>
+            <div id="sprayKinds" role="group" aria-label="Spray brush">
+              <button data-spray="leaves">Leaves</button>
+              <button data-spray="twigs">Bare twigs</button>
+              <button data-spray="erase">Erase</button>
+            </div>
+            <div id="sprayFields"></div>
+          </div>
           <div class="pencilSection" id="pencilBrush">
             <div class="pencilHeading"><strong>Next stroke</strong><span id="pencilUnits"></span></div>
             <div id="pencilPresets" role="group" aria-label="Branch brush">
               <button data-brush="leafy">@TreeDeciduous Leafy</button>
               <button data-brush="twig">@GitBranch Twig</button>
               <button data-brush="bare">@Spline Bare</button>
+            </div>
+          </div>
+          <div class="pencilSection" id="pencilSymmetry">
+            <div class="pencilHeading"><strong>Symmetry</strong></div>
+            <div id="pencilModes" role="group" aria-label="Symmetry">
+              <button data-mode="off" title="Draw single branches">Off</button>
+              <button data-mode="mirror" title="Repeat each new branch on the other side of its stem">Mirror</button>
+              <button data-mode="fan" title="Repeat each new branch around its stem">Fan out</button>
+            </div>
+            <div id="pencilSpread" hidden>
+              <label>Branches<input id="pencilCopies" type="range" min="2" max="12" step="1" aria-label="Branches in the fan"><output></output></label>
+              <label>Spread<input id="pencilAngle" type="range" min="20" max="360" step="5" aria-label="Spread of the fan"><output></output></label>
             </div>
           </div>
           <div id="pencilDetail" class="pencilSection">
@@ -780,9 +814,11 @@
             <div id="pencilFields"></div>
             <button id="pencilCrown">@TreeDeciduous Grow crown</button>
             <div id="pencilActions">
-              <button id="pencilWhorl" title="Add two rotated copies of the entire fork around its parent">@Rotate3d Fan out</button>
-              <button id="pencilVary" title="Regrow the side shoots">@Shuffle Vary</button>
+              <button id="pencilMirror" title="Copy this branch to the other side of its stem">@FlipHorizontal2 Mirror</button>
+              <button id="pencilWhorl" title="Copy this branch around its stem with the number and spread under Symmetry">@Rotate3d Fan out</button>
               <button id="pencilCut" title="Cut this branch and its children (Delete)" aria-label="Cut branch">@Trash2</button>
+              <button id="pencilVary" title="Regrow the side shoots">@Shuffle Vary</button>
+              <button id="pencilUnlink" title="Edit the copies of this branch on their own">@Unlink Unlink</button>
             </div>
           </div>
           <div class="pencilSection" id="pencilTree">

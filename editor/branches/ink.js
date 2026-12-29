@@ -120,8 +120,42 @@ export function drawingOverlay(canvas) {
     c.strokeStyle = teal
     c.stroke()
   }
-  function paint({ blank, origin, shape, axes, id, hover, ghost, brush, drawn, grip, guides, net }) {
+  function paint({
+    blank,
+    origin,
+    shape,
+    axes,
+    id,
+    hover,
+    ghost,
+    brush,
+    drawn,
+    grip,
+    guides,
+    net,
+    twins,
+    crown,
+    dust,
+  }) {
     c.clearRect(0, 0, ink.width, ink.height)
+    if (dust) {
+      for (const [a, b] of dust.fresh ?? []) {
+        line([a, b], 1.8, teal)
+        dot(b, 3.4, '#86c966', teal)
+      }
+      for (const [a, b] of dust.gone ?? []) line([a, b], 2.4, '#d0563b')
+      for (const [width, colour] of [
+        [4, '#fbfffcc0'],
+        [1.8, dust.erase ? '#d0563b' : teal],
+      ]) {
+        c.beginPath()
+        c.arc(dust.x, dust.y, dust.r, 0, 2 * Math.PI)
+        c.lineWidth = width
+        c.strokeStyle = colour
+        c.stroke()
+      }
+      return
+    }
     if (blank && !ghost) {
       const { x, y } = origin
       c.save()
@@ -151,6 +185,17 @@ export function drawingOverlay(canvas) {
       line(ends, 4, '#fbfffc80')
       line(ends, 1.8, axisColors[axis])
     }
+    for (const twin of twins ?? []) {
+      line(twin, 4, '#fbfffcb0')
+      line(twin, 2, teal)
+    }
+    if (crown) {
+      c.save()
+      c.setLineDash([6, 6])
+      line(crown.outline, 3.6, '#fbfffcb0')
+      line(crown.outline, 1.6, teal)
+      c.restore()
+    }
     if (shape) {
       for (const [owner, node] of axes.handles) {
         if ((owner || drawn) && owner !== id) mark(node.screen, false)
@@ -161,6 +206,7 @@ export function drawingOverlay(canvas) {
       if (ghost) mark(ghost, true, id === 0, middle, net)
       else if (active) mark(active.screen, true, id === 0, middle, net)
       if (grip) ring(grip)
+      for (const p of crown?.grips ?? []) dot(p, 7, '#86c966', teal)
     } else if (ghost) {
       preview(ghost, brush)
     } else {
@@ -181,6 +227,7 @@ export function drawingOverlay(canvas) {
           c.setLineDash([5, 5])
           line(hover.preview, 4, '#faffffd1')
           line(hover.preview, 2.2, teal)
+          for (const twin of hover.twins ?? []) line(twin, 1.6, teal)
           c.restore()
           dot(hover.preview.at(-1), 3, teal)
         }

@@ -12,6 +12,9 @@ import { deadStubLimits } from '../src/dead-stub-settings.js'
 import { supportsDeadStubs } from './dead-stubs.js'
 import { rootType } from '../src/root-growth.js'
 import { siteStones, siteLimits, propKinds } from '../src/root-site.js'
+import { crownDefaults, crownLimits, crownShapes } from '../src/branch-fill.js'
+import { branchLimit, sprayLimit } from '../src/branch-sketch.js'
+import { drawHelp, drawSteps } from '../src/branch-steps.js'
 import { createToolRegistry } from '../src/webmcp.js'
 import { assetCatalog, assetVariants, findAssets } from '../src/catalog.js'
 
@@ -175,6 +178,9 @@ export function studioTools({
   setShader,
   lod,
   history,
+  sketch,
+  draw,
+  reference,
 }) {
   return createToolRegistry([
     ...shaderTools(getShader, setShader),
@@ -237,6 +243,53 @@ export function studioTools({
         'Inspect edit fields, limits and variant choices for the current model. Use before treegen_edit.',
       readOnly: true,
       run: () => controls(state()),
+    },
+    {
+      name: 'treegen_sketch',
+      description:
+        'Read the drawn trunk and branches of the current tree with their ids, plus the crown shapes and limits for treegen_draw. Points are offsets from the attachment, as shares of the tree height, +Y up.',
+      readOnly: true,
+      run: () => ({
+        ...sketch(),
+        steps: drawSteps,
+        help: drawHelp,
+        crowns: { shapes: [...crownShapes, 'picture'], defaults: crownDefaults, limits: crownLimits },
+        limits: { branches: branchLimit, sprays: sprayLimit },
+      }),
+    },
+    {
+      name: 'treegen_draw',
+      description:
+        'Draw or change a tree by hand in one undo step: trunk, branches, copies around a stem, crowns that fill a shape or a picture, sprayed leaves and twigs. Read treegen_sketch first for the steps and their values.',
+      properties: {
+        steps: {
+          type: 'array',
+          maxItems: 200,
+          items: {
+            type: 'object',
+            required: ['do'],
+            properties: {
+              do: choice(Object.keys(drawSteps)),
+              shape: choice([...crownShapes, 'picture']),
+              mode: choice(['mirror', 'fan']),
+              points: { type: 'array', items: { type: 'array', items: { type: 'number' } } },
+            },
+          },
+        },
+      },
+      required: ['steps'],
+      run: draw,
+    },
+    {
+      name: 'treegen_reference',
+      description:
+        'Set the pictures to trace or to grow a crown in: a front view, and a side view seen from the right of the tree. Use PNG, JPEG or WebP data URLs with a plain or transparent background. The pictures stay in this browser.',
+      properties: {
+        front: { type: 'string', maxLength: 24000000, pattern: '^data:image/(png|jpeg|webp);base64,' },
+        side: { type: 'string', maxLength: 24000000, pattern: '^data:image/(png|jpeg|webp);base64,' },
+        remove: { type: 'boolean', description: 'Take the current pictures away first.' },
+      },
+      run: reference,
     },
     {
       name: 'treegen_growth',

@@ -37,7 +37,9 @@ export function growSketch(p, layout, links, axes, { limb, at, leaves, stream })
     const point = (t) => at(line, MathUtils.clamp(t, 0, 1))
     for (let i = 0; i < count; i++) {
       const u = (i + 0.5 + (random() - 0.5) * 0.48) / count
-      const t = (tree ? 0.31 : 0.19) + u * (tree ? 0.65 : 0.79)
+      const t =
+        (tree ? (brush.from ?? 0.31) : 0.19) +
+        u * (tree ? (brush.from ? 0.96 - brush.from : 0.65) : 0.79)
       const base = point(t)
       const forward = point(t + 0.03)
         .sub(point(t - 0.03))
@@ -130,5 +132,38 @@ export function growSketch(p, layout, links, axes, { limb, at, leaves, stream })
     )
     sprout(line, radius, length, branch, random)
     graph.extend(links.length / 3)
+  }
+  // Sprayed shoots come last and stay out of the hierarchy. Strokes can never
+  // hang on them, so spraying and erasing leaves every attachment in place.
+  layout.sprays = links.length / 3
+  for (const { parent, path, t, to, bare } of p.branchSketch.sprays ?? []) {
+    const host = axes[graph.resolve({ parent, path })]
+    const base = at(host.line, t)
+    const reach = new V(...to).multiplyScalar(h)
+    const mark = Math.round((t + Math.abs(to[0]) * 7 + Math.abs(to[2]) * 13) * 99991)
+    const random = stream(1000003 + parent, mark)
+    reach.y = Math.max(-0.88 * base.y, reach.y)
+    const size = Math.max(h * 0.0005, Math.min(host.radius * 0.4, reach.length() * 0.02))
+    const shoot = limb(base, reach, size, 5, 5, 3, 0.1, 0.1)
+    const forward = reach.clone().normalize()
+    const side = forward
+      .clone()
+      .cross(Math.abs(forward.y) > 0.9 ? front : up)
+      .normalize()
+    const turn = random() * Math.PI * 2
+    for (let k = 0; k < 4; k++) {
+      const step = side
+        .clone()
+        .applyAxisAngle(forward, turn + k * 2.39996)
+        .multiplyScalar(0.8)
+        .addScaledVector(forward, 0.55 + random() * 0.4)
+        .normalize()
+        .multiplyScalar(reach.length() * (0.6 - 0.09 * k) * (0.8 + random() * 0.4))
+      const socket = at(shoot, 0.3 + k * 0.17)
+      step.y = Math.max(-0.85 * socket.y, step.y)
+      const twig = limb(socket, step, size * 0.45, 3, 3, 3, 0.09, 0.06)
+      if (!bare) leaves(twig, 1)
+    }
+    if (!bare) leaves(shoot, 1, 0.3)
   }
 }
