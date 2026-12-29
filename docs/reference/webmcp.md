@@ -66,7 +66,7 @@ await call('treegen_draw', { steps: [
   { do: 'trunk', points: [[0, 0, 0], [0.05, 0.3, 0], [-0.03, 0.62, 0]] },
   { do: 'crown', shape: 'layers', layers: 4, width: 0.9, foliage: 0 },
   { do: 'branch', t: 0.35, points: [[0, 0, 0], [0.1, 0.02, 0], [0.18, 0.08, 0]], mode: 'mirror' },
-  { do: 'spray', parent: 0, from: 0.7, to: 1, count: 24, length: 0.05 },
+  { do: 'spray', branch: 0, from: 0.7, to: 1, count: 24, length: 0.05 },
 ] })
 ```
 
