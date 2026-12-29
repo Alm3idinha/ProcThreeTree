@@ -183,7 +183,18 @@ export function pictureColours({ data, width, height }, kinds) {
   const level = (i) => (bottom - Math.floor(i / width)) / Math.max(1, bottom - top)
   const bark = rows.filter((i) => kinds[i] === wood),
     leaf = rows.filter((i) => kinds[i] === leaves)
-  const stem = bark.filter((i) => level(i) > 0.14)
+  const stem = bark.filter((i) => level(i) > 0.14).sort((a, b) => light(a) - light(b))
+  // Patches are what differs in colour from the rest, not what lies in shade.
+  const share = (i) => {
+    const [r, g, b] = [0, 1, 2].map((k) => data[i * 4 + k] + 2),
+      sum = r + g + b
+    return [r / sum, g / sum]
+  }
+  const mean = stem.reduce(([a, b], i) => [a + share(i)[0], b + share(i)[1]], [0, 0])
+  const apart = (i) => Math.hypot(...share(i).map((v, k) => v - mean[k] / stem.length))
+  const odd = stem
+    .slice(Math.floor(stem.length * 0.2), Math.ceil(stem.length * 0.75))
+    .sort((a, b) => apart(b) - apart(a))
   return {
     foot: tone(
       bark.filter((i) => level(i) < 0.1),
@@ -191,7 +202,7 @@ export function pictureColours({ data, width, height }, kinds) {
       0.75,
     ),
     bark: tone([...stem], 0.4, 0.8),
-    patch: tone([...stem], 0.08, 0.28),
+    patch: tone(odd.slice(0, Math.ceil(odd.length / 4)), 0, 1),
     leaf: tone([...leaf], 0.35, 0.7),
     tips: tone([...leaf], 0.82, 0.97),
   }

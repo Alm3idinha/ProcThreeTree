@@ -1,5 +1,7 @@
 import { leafSizes } from '../../src/branch-sketch.js'
 import { barkColourLimits } from '../../src/bark-colours.js'
+import { entries } from '../designer.js'
+import { syncPicker } from '../picker.js'
 
 const $ = (id) => document.getElementById(id)
 const share = (v) => Math.round(v * 100) + '%'
@@ -27,6 +29,25 @@ function slider(box, { id, title, limits, step = 0.01, text = share, get, set })
     if (label.hidden) return
     input.value = value
     show()
+  }
+}
+function choice(box, { id, title, list, get, set }) {
+  const label = document.createElement('label'),
+    select = document.createElement('select')
+  label.className = 'lookChoice'
+  label.textContent = title
+  select.id = id
+  select.setAttribute('aria-label', title)
+  select.append(...list.map(([value, text]) => new Option(text, value)))
+  select.onchange = () => set(select.value)
+  label.append(select)
+  box.append(label)
+  return (values) => {
+    const value = get(values)
+    label.hidden = value === undefined
+    if (label.hidden) return
+    select.value = value
+    syncPicker(select)
   }
 }
 function colour(box, { id, title, get, set, clear }) {
@@ -124,6 +145,7 @@ export function lookPanel({ limits, edit, stroke }) {
       set: (v) => stroke('leafColour', v),
       clear: () => stroke('leafColour', undefined),
     }),
+    choice(bark, { ...paint('barkType', 'Surface'), list: entries('barkType') }),
     colour(bark, paint('bark', 'Base colour')),
     slider(bark, recipe('ridges', 'Bark relief')),
     slider(bark, recipe('barkScale', 'Bark scale', 0.01, times)),

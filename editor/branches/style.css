@@ -618,6 +618,13 @@ body.drawing #busy {
   height: 17px;
   margin: 0;
 }
+#branchEditor .lookFields .lookChoice {
+  grid-template-columns: 76px 1fr;
+}
+.lookChoice select {
+  min-width: 0;
+  height: 30px;
+}
 #branchEditor .lookFields .lookColour {
   grid-template-columns: 1fr auto auto auto;
 }

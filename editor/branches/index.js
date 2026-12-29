@@ -50,7 +50,7 @@ const empty = () => ({ branches: [] })
 const correct = (own, goal, seen) => {
   const [a, b, c] = [own, goal, seen].map((hex) => new T.Color(hex))
   for (const k of ['r', 'g', 'b'])
-    a[k] = clamp(a[k] * clamp((b[k] + 0.004) / (c[k] + 0.004), 0.2, 5), 0, 0.9)
+    a[k] = clamp(a[k] * clamp((b[k] + 0.004) / (c[k] + 0.004), 0.2, 5), 0, 1)
   return '#' + a.getHexString()
 }
 const trunkBrush = { width: 1, taper: 0.025, shoots: 0, foliage: 0, reach: 1 }

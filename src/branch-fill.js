@@ -212,25 +212,26 @@ function pictureSpace({ front, side, depth, stem }) {
   const back = side
     ? Math.max(0.05, ...levels.flatMap((l) => l.side.map((r) => Math.abs(r.mid) + r.half)))
     : reach
-  // With leaves told from wood by colour, the crown grows only among leaves.
-  const near = [
-    [0, 0],
-    [margin, 0],
-    [-margin, 0],
-    [0, margin],
-    [0, -margin],
-  ]
-  const leafy = (grid) => {
-    if (!grid?.data.includes(2)) return () => true
+  // With leaves told from wood by colour, every clump of leaves has its own place.
+  const clumps = (grid, share) => {
+    if (!grid?.data.includes(2)) return
     const { cols, rows, cell, x, y, data } = grid
-    return (u, v) =>
-      near.some(([du, dv]) => {
-        const col = Math.floor((u + du - x) / cell),
-          row = Math.floor((v + dv - y) / cell)
-        return col >= 0 && col < cols && row >= 0 && row < rows && data[row * cols + col] === 2
-      })
+    const r = Math.max(1, Math.round(0.017 / cell)),
+      full = new Uint8Array(cols * rows)
+    for (let row = r; row < rows - r; row++)
+      for (let col = r; col < cols - r; col++) {
+        let count = 0
+        for (let v = -r; v <= r; v++)
+          for (let u = -r; u <= r; u++) count += data[(row + v) * cols + col + u] === 2
+        full[row * cols + col] = count > (2 * r + 1) ** 2 * share
+      }
+    return (u, v) => {
+      const col = Math.floor((u - x) / cell),
+        row = Math.floor((v - y) / cell)
+      return col >= 0 && col < cols && row >= 0 && row < rows && full[row * cols + col] === 1
+    }
   }
-  const [ahead, aside] = [leafy(front), leafy(side)]
+  const [ahead, aside] = [clumps(front, 0.3), clumps(side, 0.16)]
   return {
     low,
     top,
@@ -238,7 +239,15 @@ function pictureSpace({ front, side, depth, stem }) {
     box: [reach, back * depth],
     inside(x, y, z) {
       const l = at(y)
-      if (y < low || y > top || !ahead(x, y) || !aside(-z, y)) return false
+      if (y < low || y > top) return false
+      if (ahead) {
+        if (!ahead(x, y) || (aside && !aside(-z, y))) return false
+        const run = l.all.find((r) => Math.abs(x - r.mid) < r.half)
+        if (!run) return false
+        const across = Math.abs((x - run.mid) / run.half) ** 3
+        const deep = l.side.length ? l.side : [{ mid: -neck[2], half: Math.max(run.half, 0.08) }]
+        return deep.some((r) => across + Math.abs((-z - r.mid) / (r.half * depth)) ** 3 < 1)
+      }
       const run = l.wide.find((r) => Math.abs(x - r.mid) < r.half - margin)
       // Shoots still grow past the last branch, so keep off every edge.
       if (
@@ -468,7 +477,7 @@ export function fillCrown(sketch, options = {}) {
 
   // Fewer, wider spaced points give fewer and longer branches.
   const cloud = []
-  const cell = 0.036
+  const cell = picture && branches > 80 ? 0.026 : 0.036
   const [bx, bz] = space.box
   for (let y = space.low; y < space.top; y += cell)
     for (let x = -bx; x < bx; x += cell)
@@ -499,8 +508,13 @@ export function fillCrown(sketch, options = {}) {
   const pull = picture ? 0.1 : ({ weeping: -0.3, column: 0.55, vase: 0.35, cone: -0.02 }[shape] ?? 0.12)
   let grown,
     near,
-    lo = 0.03,
+    lo = picture ? 0.018 : 0.03,
     hi = 0.3
+  // Branches that end in a gap of a picture are cut later, so they do not count.
+  const lasting = ({ nodes, strokes }) =>
+    picture
+      ? strokes.filter((s) => s.line.slice(2).some((i) => space.inside(...nodes[i].p))).length
+      : strokes.length
   // Find the spacing that uses the wanted number of branches.
   for (let i = 0; i < 9; i++) {
     near = (lo + hi) / 2
@@ -512,15 +526,15 @@ export function fillCrown(sketch, options = {}) {
       random: dice(seed + 7),
     })
     const strokes = strokesOf(nodes).filter((s) => s.line.length > 2)
-    const fits = strokes.length <= branches
+    const fits = lasting({ nodes, strokes }) <= branches
     // Drawn limbs always start some twigs, however wide the spacing is.
-    if (fits || (limbs.length && (!grown || strokes.length < grown.strokes.length)))
+    if (fits || (limbs.length && (!grown || lasting({ nodes, strokes }) < lasting(grown))))
       grown = { nodes, strokes, near }
     if (fits) hi = near
     else lo = near
   }
   // Leave out the lightest twigs. A twig is never heavier than its parent.
-  if (grown?.strokes.length > branches) {
+  if (grown && lasting(grown) > branches) {
     const order = grown.strokes.map((_, i) => i)
     order.sort((a, b) => grown.strokes[b].weight - grown.strokes[a].weight || a - b)
     const keep = new Set(order.slice(0, branches))
@@ -609,6 +623,8 @@ export function fillCrown(sketch, options = {}) {
       grown: true,
     })
   })
+  // Children come after their parents, so the last ones can always go.
+  result.length = Math.min(result.length, branches)
   // Small shoots close the crown around the top of the trunk.
   const last = Math.max(...trunk.points.map((p) => p[1]))
   const from = clamp(1 - (near * 1.6) / last, 0.6, 0.94)
