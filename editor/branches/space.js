@@ -1,5 +1,5 @@
 import { Vector3 as V, Vector2, Plane, Line3, Raycaster, MathUtils, CatmullRomCurve3 } from 'three'
-import { branchHierarchy, pointLimit, branchLimit } from '../../src/branch-sketch.js'
+import { branchHierarchy, pointLimit } from '../../src/branch-sketch.js'
 
 const clamp = MathUtils.clamp
 export const round = (x) => Math.round(x * 1e5) / 1e5
@@ -123,7 +123,8 @@ export function pencilSpace(camera, canvas) {
         radius = axis.radii[i]
         t = (i - 1 + u) / (axis.line.length - 1)
       }
-      const rank = axis === parent ? Math.max(0, distance - 2 * radius) - 1e-9 : Math.max(0, distance - radius)
+      const rank =
+        axis === parent ? Math.max(0, distance - 2 * radius) - 1e-9 : Math.max(0, distance - radius)
       if (rank >= score) continue
       score = rank
       hit = { axis, t, base: along(axis.line, t) }
@@ -204,34 +205,4 @@ export function bend(stroke, t, delta) {
 export function knot({ points: { length } }, t) {
   const k = clamp(Math.round(t * length), Math.ceil(0.15 * length), length) / length
   return k > 0.9 ? 1 : k
-}
-
-export const nextId = (sketch) => Math.max(0, ...sketch.branches.map((b) => b.id)) + 1
-
-// A single compound edit clones all the selected limb's descendants, including
-// their local attachments. Rotate around the host tangent, not the world's Y.
-export function whorl(sketch, id, axis) {
-  const owners = new Set([id])
-  const family = sketch.branches.filter((b) => {
-    if (owners.has(b.parent)) owners.add(b.id)
-    return owners.has(b.id)
-  })
-  const branches = [...sketch.branches]
-  if (branches.length + family.length * 2 > branchLimit)
-    throw Error('Not enough room for two more copies of this branch.')
-  let newId = nextId(sketch)
-  for (const sign of [-1, 1]) {
-    const remap = new Map()
-    for (const b of family) {
-      const copy = {
-        ...b,
-        id: newId++,
-        parent: remap.get(b.parent) ?? b.parent,
-        points: b.points.map((v) => xyz(new V(...v).applyAxisAngle(axis, (sign * 2 * Math.PI) / 3))),
-      }
-      remap.set(b.id, copy.id)
-      branches.push(copy)
-    }
-  }
-  return { ...sketch, branches }
 }

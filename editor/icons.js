@@ -1,10 +1,12 @@
 import {
-  ImagePlus, FlipVertical2,
+  ImagePlus, FlipVertical2, FlipHorizontal2, Unlink,
   SprayCan, Blend, Pipette, Fingerprint,
   createElement,
   Hand, Move, Scaling, Copy, Magnet, Globe, Folder, PanelBottom, SquareDashedMousePointer,
   PencilLine,
   Spline,
+  Lock,
+  LockOpen,
   Trash2,
   Plus,
   GitBranch,
@@ -120,11 +122,13 @@ import {
   PersonStanding,
 } from 'lucide'
 const icons = {
-  ImagePlus, FlipVertical2,
+  ImagePlus, FlipVertical2, FlipHorizontal2, Unlink,
   SprayCan, Blend, Pipette, Fingerprint,
   Hand, Move, Scaling, Copy, Magnet, Globe, Folder, PanelBottom, SquareDashedMousePointer,
   PencilLine,
   Spline,
+  Lock,
+  LockOpen,
   Trash2,
   Plus,
   GitBranch,

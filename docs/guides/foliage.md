@@ -1,5 +1,7 @@
 # Leaf shapes and botanical references
 
+Leaves are real geometry by default. On a broadleaf tree each leaf is its own small folded mesh with a cutout texture for its outline: an English Oak has 38,065 leaves with 4 triangles each in Balanced and about 10 in Close-up. Conifers use cutout needle sprays in Balanced and separate needles in Close-up. Branch cards are an option for lighter models.
+
 ## Branch cards
 
 In **Shape → Foliage → Branch cards**, select **Single** to replace the final twig and its leaves with one folded, cutout surface. **Crossed** adds a second surface at right angles for silhouettes seen from the side. **Leaves per card** changes the procedural texture, not the number of surfaces. Conifers group needle sprays rather than individual needles.

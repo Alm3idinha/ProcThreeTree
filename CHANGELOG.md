@@ -1,3 +1,38 @@
+# TreeGen Studio 2.32.0
+
+[Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.32.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.32.0/TreeGen-Engines.zip) · [Draw branches guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.32.0/docs/guides/draw-branches.md)
+
+## Draw trees
+
+Press **B** to open **Draw branches**.
+
+- **Edit points:** move, lock, add or delete single points on a branch. A point can be automatic, smooth or a corner.
+- **Symmetry:** mirror a new branch, or fan it out in 2 to 12 copies. Copies follow each other until you choose **Unlink**.
+- **Crown shape:** fill a round, spreading, column, cone, umbrella, vase, weeping or tiered shape with branches, with or without leaves.
+- **Picture:** grow a crown in the outline of a front picture and an optional side picture. The background must be plain or transparent.
+- **Automatic crown:** grow the crown while you draw the trunk, then drag its handles.
+- **Spray brush:** paint leaves or bare twigs onto wood and erase them.
+
+![Drawn trees: a pine in tiers, a windswept oak, an umbrella crown and a bare vase shape](https://raw.githubusercontent.com/SamG-Coder/ProcThreeTree/v2.32.0/docs/images/crown-shapes.webp)
+
+## Draw from code or an agent
+
+- Three new WebMCP tools: `treegen_sketch`, `treegen_draw` and `treegen_reference`.
+- The library exports `drawTree` and `fillCrown`.
+
+[How to use them](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.32.0/docs/reference/webmcp.md#draw-a-tree)
+
+## Languages
+
+- **Vietnamese** covers the entire editor.
+- Wrong words such as Weeping, Round and Umbrella are corrected in several languages.
+
+Your saved plants and `.treegen` files still work.
+
+Thanks to dung997tb for the Vietnamese translation and to the people who asked for more control over drawn branches.
+
+[Changes since 2.31.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.31.0...v2.32.0) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.32.0/SHA256SUMS)
+
 # TreeGen Studio 2.31.0
 
 [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.31.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.31.0/TreeGen-Engines.zip) · [Effects guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.31.0/docs/guides/effects.md)

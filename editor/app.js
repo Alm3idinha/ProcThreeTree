@@ -78,6 +78,7 @@ import { section, slider, choice, cardOptions } from './controls.js'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import * as T from 'three'
 import { branchEditor } from './branches/index.js'
+import { drawTree } from '../src/branch-steps.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import {
   options,
@@ -3199,6 +3200,42 @@ connectStudio({
           throw RangeError('Unsupported value for ' + key)
       return changeRecipe(next)
     }),
+  sketch: () => ({
+    species: recipe.species,
+    height: tree.children[0].geometry.branchLayout?.height ?? null,
+    drawable: pencil.allowed(tree),
+    trunk: recipe.branchSketch?.trunk ?? null,
+    branches: recipe.branchSketch?.branches ?? [],
+    sprays: recipe.branchSketch?.sprays?.length ?? 0,
+    pictures: Object.keys(pencil.reference ?? {}).filter((key) => key === 'front' || key === 'side'),
+  }),
+  draw: async ({ steps }, opts) => {
+    await modelAction(opts, async () => {
+      if (!pencil.allowed(tree)) throw Error('Select an upright woody tree or shrub first')
+      const traced = steps.some((step) => step?.do === 'crown' && step.shape === 'picture')
+      const picture = traced ? await pencil.outlines() : undefined
+      const branchSketch = drawTree(recipe.branchSketch, steps, { picture, girth: pencil.girth(recipe) })
+      await changeRecipe({ ...recipe, branchSketch })
+    })
+    const { branches = [], sprays = [] } = recipe.branchSketch ?? {}
+    return {
+      branches: branches.map(({ id, parent, t }) => ({ id, parent, t })),
+      sprays: sprays.length,
+      leaves: tree.stats.leaves,
+      triangles: tree.stats.triangles,
+    }
+  },
+  reference: async ({ remove, ...pictures }) => {
+    if (remove) pencil.reference = undefined
+    const files = {}
+    for (const [side, url] of Object.entries(pictures)) {
+      const [head, body] = url.split(',')
+      const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0))
+      files[side] = new Blob([bytes], { type: head.slice(5, head.indexOf(';')) })
+    }
+    await pencil.setPictures(files)
+    return { pictures: Object.keys(pencil.reference ?? {}).filter((key) => key === 'front' || key === 'side') }
+  },
   project: () => {
     if (grassEditor.state()) return { ground: grassEditor.state().settings }
     const project = snapshot()

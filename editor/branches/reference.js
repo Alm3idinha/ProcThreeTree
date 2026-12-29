@@ -62,9 +62,8 @@ function canvasOf(source, width, height) {
   return canvas
 }
 
-// Find a tree on a transparent or plain background. Returns its height and the
-// foot of its trunk as fractions of the picture, or nothing for a real photo.
-export function findSubject({ data, width, height }) {
+// Tells the tree from a transparent or plain background. Nothing for a real photo.
+function separate({ data, width, height }) {
   const at = (x, y) => (y * width + x) * 4
   const edge = []
   for (let i = 0; i < 16; i++) {
@@ -76,9 +75,15 @@ export function findSubject({ data, width, height }) {
   const mean = [0, 1, 2].map((k) => edge.reduce((sum, i) => sum + data[i + k], 0) / edge.length)
   const far = (i) => Math.max(...mean.map((v, k) => Math.abs(data[i + k] - v)))
   if (!clear && edge.filter((i) => far(i) > 16).length > edge.length * 0.12) return
-  const solid = (i) => (clear ? data[i + 3] > 40 : far(i) > 34)
+  return (x, y) => (clear ? data[at(x, y) + 3] > 40 : far(at(x, y)) > 34)
+}
+// The height of the tree and the foot of its trunk as fractions of the picture.
+export function findSubject(pixels) {
+  const solid = separate(pixels),
+    { width, height } = pixels
+  if (!solid) return
   const rows = new Array(height).fill(0)
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (solid(at(x, y))) rows[y]++
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (solid(x, y)) rows[y]++
   const top = rows.findIndex((n) => n > 1),
     bottom = rows.findLastIndex((n) => n > 1)
   if (top < 0 || bottom - top < height * 0.2) return
@@ -86,13 +91,29 @@ export function findSubject({ data, width, height }) {
     count = 0
   for (let y = Math.max(top, bottom - Math.ceil(height * 0.02)); y <= bottom; y++)
     for (let x = 0; x < width; x++)
-      if (solid(at(x, y))) {
+      if (solid(x, y)) {
         sum += x + 0.5
         count++
       }
   return { height: (bottom - top + 1) / height, foot: 1 - (bottom + 1) / height, centre: sum / count / width }
 }
 
+// The outline of a placed picture as a grid of cells, seen from the front of its plane.
+async function outlineOf({ image, aspect, x, y, size, flip }) {
+  const img = new Image()
+  img.src = image
+  await img.decode()
+  const k = Math.min(1, 200 / img.naturalHeight, 400 / img.naturalWidth)
+  const small = canvasOf(img, img.naturalWidth * k, img.naturalHeight * k)
+  const { width: cols, height: rows } = small
+  const solid = separate(small.getContext('2d').getImageData(0, 0, cols, rows))
+  if (!solid) throw Error('Use a picture with a plain or transparent background to grow a crown from it.')
+  const data = new Uint8Array(cols * rows)
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols; col++)
+      data[row * cols + col] = solid(flip ? cols - 1 - col : col, rows - 1 - row) ? 1 : 0
+  return { cols, rows, cell: size / rows, x: x - (size * aspect) / 2, y, data }
+}
 export async function readPicture(file) {
   if (!/^image\/(png|jpeg|webp|avif|gif|bmp)$/.test(file.type)) throw Error('Choose a PNG, JPEG or WebP picture.')
   let source
@@ -423,6 +444,19 @@ export function referenceImages({ camera, controls, canvas, space, lens, redraw,
     sync,
     get moving() {
       return moving
+    },
+    // Grids for the crown that grows inside the pictures.
+    async outlines() {
+      if (!state.front && !state.side) throw Error('Add a reference picture first.')
+      const front = await outlineOf(state.front ?? state.side)
+      return { front, ...(state.front && state.side && { side: await outlineOf(state.side) }) }
+    },
+    // Places pictures without the file dialog.
+    async set(files) {
+      const next = { opacity: 0.6, above: false, ...state }
+      for (const side of sides) if (files[side]) next[side] = await readPicture(files[side])
+      request++
+      update(next)
     },
     get ready() {
       return !!current()

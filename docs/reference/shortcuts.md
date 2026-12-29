@@ -21,6 +21,11 @@ Click an end of the axes in the top right corner to look along X, Y or Z. Click 
 | X | See the wood without leaves |
 | Scroll during a stroke | Change depth |
 | G | Move the ringed point |
+| S | Spray leaves or twigs |
+| P | Edit the control points of the selected branch |
+| L | Lock or unlock the selected point |
+| Double-click the curve | Add a control point |
+| Delete | Remove the selected control point, or cut the branch |
 
 ## While moving a point with G
 

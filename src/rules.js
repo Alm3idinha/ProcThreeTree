@@ -2405,7 +2405,7 @@ export function rules(input = {}) {
     result.rootSite = rootSiteSettings(input.rootSite)
   if (input.branchSketch != null && !result.asset && !result.planes) {
     const sketch = branchSketch(input.branchSketch)
-    if (sketch.trunk || sketch.branches.length) result.branchSketch = sketch
+    if (sketch.trunk || sketch.branches.length || sketch.sprays) result.branchSketch = sketch
   }
   if (input.images && ((!result.asset && !result.planes) || result.stemCount))
     result.images = textureSettings(input.images)
